@@ -31,7 +31,6 @@ Email-EuAll & 265,214 & 418,956\\\bottomrule
 \end{tikzpicture}
 \end{columns}
 \linefocus{$k=4$ 共核对 \CheckedCount{} 条查询，答案与 BFS 全部一致。}
-\footdata{含 384 条同点查询。两组新点对与原查询不重叠。热态单线程，每配置 3 个进程，各测 11 轮，取两层中位数。}
 \end{frame}
 
 \begin{frame}{打乱 3 万条后，查询加速 \SpeedLow{} 至 \SpeedHigh{} 倍}
@@ -47,7 +46,6 @@ Email-EuAll & 265,214 & 418,956\\\bottomrule
 \end{tikzpicture}
 \par\raggedright
 \linefocus{换成跳数上限附近的新点对，加速比为 \FrontLow{} 至 \FrontHigh{} 倍。}
-\footdata{每批平均耗时的中位数，含两端映射和查表，不是单条请求的响应时间。BSBI 按部署字节数选布局。}
 \end{frame}
 
 \begin{frame}{三图索引缩小，Email-EuAll 建表也更快}
@@ -72,7 +70,6 @@ Email-EuAll & 265,214 & 418,956\\\bottomrule
 {\large \(\downarrow\) \T{\RssNewC{} MiB}}
 \end{columns}
 \linefocus{Email-EuAll 从 \NEmail{} 个起点压至 \RowsEmail{} 种结果行。}
-\footdata{仅计构建选定布局的时间，不计读图、生成顶点覆盖。常驻内存峰值含输入图和构建工作区。}
 \end{frame}
 
 
@@ -92,7 +89,6 @@ Email-EuAll & Dict & 265,214 & 36,509 & \T{34,640} & 26,282 & \T{25,669}\\
 \bottomrule
 \end{tabular*}}
 \linefocus{Wiki-Vote 在邻居分组之后，又合并了 1,923 个答案相同的行。}
-\footdata{原始表行列均等于点数。起点按出邻居、终点按入邻居分组；算完四跳后再合并相同答案行。Dict 还去重相同的结果列。行列降幅不等于部署字节降幅。}
 \end{frame}
 
 \begin{frame}{Gnutella31 上，最省空间与最快是两种取舍}
@@ -138,5 +134,4 @@ Email-EuAll & Dict & 265,214 & 36,509 & \T{34,640} & 26,282 & \T{25,669}\\
 BSBI Inline \InlTime{} 纳秒、\InlSpace{} MiB。\par
 K-Dense \KDenseTime{} 纳秒、\KDenseSpace{} MiB。
 \end{columns}
-\footdata{图中只展示四个工作点，完整对照见报告。主表选最小的可建成 BSBI 布局，不按测试耗时选。}
 \end{frame}

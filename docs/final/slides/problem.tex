@@ -38,7 +38,6 @@ $a\to p$ 表示 $a$ 能直接联系 $p$。
 \end{tikzpicture}
 \end{columns}
 \linefocus{当两端在覆盖外且均有多个候选，最坏要检查它们的组合。}
-\footdata{两次查表仅说明机制。示例先查 $p$ 再查 $q$，实际查询可在首个命中时结束。K-Reach：Cheng 等，PVLDB 2012。}
 \end{frame}
 
 \begin{frame}{查询快，但全表太大}
@@ -59,5 +58,4 @@ $a\to p$ 表示 $a$ 能直接联系 $p$。
  \node[anchor=east,text=Teal,font=\large\bfseries] at (134,7.5) {8.19 GiB};
 \end{tikzpicture}
 \linefocus{能不能保留查表的速度，只把不同的答案行列存下来？}
-\footdata{全表容量按每点对一位计算，未计行对齐与辅助结构。}
 \end{frame}
