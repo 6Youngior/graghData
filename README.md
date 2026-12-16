@@ -6,16 +6,20 @@
 </p>
 
 <p align="center">
+  <a href="docs/final/visualization/bsbi.mp4"><img width="694" src="docs/final/assets/bsbi-video-cover.svg" alt="播放 BSBI 方法短片（3 分 26 秒）：从候选枚举到直接查表"></a>
+</p>
+
+<p align="center">
+  <a href="docs/final/results/summary.json"><img src="docs/final/assets/kreach-vs-ours.svg" alt="K-Reach 与 Ours 在三张图上的查询耗时和部署索引大小"></a>
+</p>
+
+<p align="center">
   <strong><a href="docs/final/visualization/index.html">交互演示</a></strong> ·
   <a href="docs/final/visualization/bsbi.mp4">演示短片</a> ·
   <a href="docs/final/slides/talk.pdf">期末汇报 PDF</a> ·
   <a href="docs/final/slides/talk.pptx">PowerPoint</a> ·
   <a href="docs/final/report/report.pdf">课程报告</a> ·
   <a href="code/fixed_k/README.md">实验复现</a>
-</p>
-
-<p align="center">
-  <a href="docs/final/results/summary.json"><img src="docs/final/assets/kreach-vs-ours.svg" alt="K-Reach 与 Ours 在三张图上的查询耗时和部署索引大小"></a>
 </p>
 
 ## Problem
