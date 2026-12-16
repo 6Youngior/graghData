@@ -2,7 +2,7 @@
 
 <p align="center">
   <i>Bidirectional Signature Bit Index</i><br>
-  复旦大学《图数据管理与挖掘》课程项目 · 第十三组
+  复旦大学《图数据管理与挖掘》课程项目
 </p>
 
 <p align="center">
