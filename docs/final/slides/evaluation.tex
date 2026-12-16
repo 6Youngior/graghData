@@ -75,6 +75,26 @@ Email-EuAll & 265,214 & 418,956\\\bottomrule
 \footdata{仅计构建选定布局的时间，不计读图、生成顶点覆盖。常驻内存峰值含输入图和构建工作区。}
 \end{frame}
 
+
+\begin{frame}{行和列各压掉了多少？}
+\framesubtitle{$k=4$，按主实验选用的 BSBI 布局}
+\par\vspace{2mm}
+{\smt\renewcommand{\arraystretch}{1.48}\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+ & & & \multicolumn{2}{c}{行数} & \multicolumn{2}{c}{列数}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+数据集 & 布局 & 原始点数 & 分组后 & 最终 & 分组后 & 最终\\
+\midrule
+Wiki-Vote & Dict & 7,115 & 4,742 & \T{2,819} & 2,380 & \T{2,369}\\
+Gnutella31 & Sparse16 & 62,586 & 16,354 & \T{16,353} & 41,446 & \T{41,446}\\
+Email-EuAll & Dict & 265,214 & 36,509 & \T{34,640} & 26,282 & \T{25,669}\\
+\bottomrule
+\end{tabular*}}
+\linefocus{Wiki-Vote 在邻居分组之后，又合并了 1,923 个答案相同的行。}
+\footdata{原始表行列均等于点数。起点按出邻居、终点按入邻居分组；算完四跳后再合并相同答案行。Dict 还去重相同的结果列。行列降幅不等于部署字节降幅。}
+\end{frame}
+
 \begin{frame}{Gnutella31 上，最省空间与最快是两种取舍}
 \framesubtitle{$k=4$，重放同一批查询。横轴为部署空间（对数刻度），左下更好。}
 \par\vspace{2.2mm}

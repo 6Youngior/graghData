@@ -93,13 +93,17 @@ def make_tables(data):
     comparisons = {c['dataset']: c for c in data['comparisons']}
     for g, name in GRAPHS.items():
         variants = {v: rows[g, 4, v] for v in (*BASE, *LAYOUTS)}
-        graph, sizes = data['datasets'][g], variants['bsbi-dict']['sizes']
-        shape = [graph['n'], graph['m'], *(sizes[k] for k in
-                 ('source_classes', 'target_classes', 'result_rows', 'result_cols'))]
-        tables['graphrows'].append(line(name, *map(fmt_int, shape)))
-
+        graph = data['datasets'][g]
         candidate = choose(g, 4)
         mode = candidate['variant']
+        sizes = candidate['sizes']
+        n = graph['n']
+        def journey(start, end):
+            return (r'\shortstack[l]{$' + fmt_int(n) + r'\to' + fmt_int(start)
+                    + r'\to' + fmt_int(end) + r'$\\$-' + f'{100 * (1-end/n):.1f}' + r'\%$}')
+        tables['graphrows'].append(line(name, fmt_int(graph['m']), LAYOUTS[mode],
+              journey(sizes['source_classes'], sizes['result_rows']),
+              journey(sizes['target_classes'], sizes['result_cols'])))
         comp = comparisons[g]
         require(comp['candidate'] == mode, 'Mismatch in minimum-size layout')
         labels = {**BASE, mode: r'\emphnum{BSBI / ' + LAYOUTS[mode] + '}'}

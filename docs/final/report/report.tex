@@ -370,15 +370,15 @@ $O(n+rB+p+b\ceil{r/1024})$。哈希冲突会增加比较时间，不影响结果
 Wiki-Vote 是用户投票网络，Gnutella31 是对等网络的一日快照，Email-EuAll 是邮件网络。
 表~\ref{tab:data} 中边数为实际输入；邮件网络原始 420\,045 条边中去掉 1\,089 条自环。
 \begin{center}
-\captionof{table}{数据规模与 $k=4$ 时的精确分组。空邻居类计入，$c$ 仅对 Dict 有意义}
+\captionof{table}{图规模与 $k=4$ 主实验布局的行列数：原始、邻居分组后、最终}
 \label{tab:data}
-\small\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\scriptsize\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllll@{}}
 \toprule
-数据 & 顶点 $n$ & 有向边 $m$ & 源类 $a$ & 目标类 $b$ & 结果行 $r$ & 结果列 $c$\\\midrule
+数据 & 边数 & 布局 & 行数（相对原始） & 列数（相对原始）\\\midrule
 \graphrows
 \bottomrule\end{tabular*}
 \end{center}
-每张图分别构建 $k=2,4,6$ 的索引，同组不同方法使用相同查询。
+空邻居类计入。Dict 额外合并相同结果列；Sparse16 的列数不变。每张图分别构建 $k=2,4,6$ 的索引，同组方法使用相同查询。
 
 \lead{归档批次}沿用期中均匀、正负均衡两类分布及种子 17、29、43，每批 5\,000 条。
 六批分别重放为热批，合并打乱为混合流，两者使用相同记录。
@@ -425,7 +425,7 @@ Xeon Platinum 8573C 单核绑定，GCC 14.2，C++17，\texttt{-O3 -march=native}
 \pg
 \section{压缩来源与跳数敏感性}
 \subsection{哪些分组真正节省了空间}
-Wiki-Vote 的 4\,742 个源类在四跳时只需 2\,819 行。Gnutella31 却仅从 16\,354 行减到 16\,353 行，节省空间主要靠编码。
+表~\ref{tab:data} 显示，Wiki-Vote 的 4\,742 个源类在四跳时只需 2\,819 行，Gnutella31 则仅再合并一行。若某轮的完整正长度可达行相同，后续扩展仍相同；本实现统一在固定 $k$ 的结果上执行整行去重。
 \par\medskip
 \noindent\begin{minipage}{\linewidth}\centering
 \begin{tikzpicture}[x=1cm,y=.435cm,every node/.style={font=\small,inner sep=.8pt}]

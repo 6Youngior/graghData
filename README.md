@@ -60,6 +60,8 @@ g++ -O3 -march=native -std=c++17 code/fixed_k/fixed_k.cpp -o /tmp/bsbi
 | Gnutella31 | Sparse16 | 22.99 MiB | 15.71 MiB | **1.73×** |
 | Email-EuAll | Dict | 34.74 MiB | 9.67 MiB | **5.40×** |
 
+固定 `k = 4`，相比每个点各占一行一列，三张图的最终索引少了 **60.4%–86.9% 的行**、**33.8%–90.3% 的列**。[查看分组与去重的逐步变化](docs/final/README.md#行列缩减)。
+
 BSBI 并不总是最省空间的方案。Gnutella31 上，另一种基线 Hybrid16 只占 12.38 MiB，比 BSBI Sparse16 的 15.71 MiB 更小；后者的查询吞吐量则是前者的 1.41 倍。
 
 **适用范围**　图和跳数上限固定、查询频繁时，建表开销更容易摊薄。图或上限改变后需重建索引，最坏情况下索引空间可能达到二次规模。

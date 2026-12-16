@@ -74,13 +74,19 @@ a、b 的出边和 c 的出边不同。不过三步以内，它们对所有目�
 
 出处：docs/final/results/summary.json；build.index_bytes、build.seconds、build.peak_rss_bytes、build.scope。
 
-## 12 Gnutella31 的取舍（40 秒）
+## 12 行和列各压掉了多少（25 秒）
+
+原始状态每个顶点占一行和一列。起点按出邻居共享行，终点按入邻居共享列。以 Wiki-Vote 为例，7,115 行先降到 4,742；算完四跳，又合并了 1,923 个答案完全相同的行，剩 2,819。额外行合并并非每张图都明显。最右列里 Wiki-Vote 和 Email-EuAll 还有额外下降，因为字典布局也会合并相同的结果列。
+
+来源：期末主实验摘要，各图 k=4 选定布局的端点类数与最终尺寸。
+
+## 13 Gnutella31 的取舍（40 秒）
 
 这张图上，最小的 BSBI 布局并非所有实现中最省空间。压窄编号的旧 Hybrid16 要 12.38 MiB，BSBI Sparse16 要 15.71 MiB。追求接近 K-Dense 的查询速度，可以选 Inline，部署不到 17 MiB。图上只是四个有解释价值的工作点，不是完整前沿；完整布局看报告。保持主表的空间选择规则，不能把 Inline 的耗时放到 Sparse16 的字节数旁边。
 
 出处：docs/final/results/summary.json 中 p2p-Gnutella31、k=4 下 k-hybrid16 / bsbi-sparse16 / bsbi-inline / k-dense。
 
-## 13 结论（35 秒）
+## 14 结论（35 秒）
 
 希望大家记住两件事：按起点与终点的角色分别共享答案，把枚举端点的工作移到建表时。实验用相同 C++ 程序和查询集，相对期中剪枝版，三张图的四跳热批均有提升。固定跳数和较稳定的图适合预计算。图更新很频繁或查询量很少时，不一定划算。谢谢。
 
