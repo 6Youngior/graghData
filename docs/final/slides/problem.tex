@@ -41,27 +41,23 @@ $a\to p$ 表示 $a$ 能直接联系 $p$。
 \footdata{两次查表仅说明机制。示例先查 $p$ 再查 $q$，实际查询可在首个命中时结束。K-Reach：Cheng 等，PVLDB 2012。}
 \end{frame}
 
-\begin{frame}{期中剪枝只在 Wiki-Vote 上明显提速}
-原有方法用可达集合的包含关系删候选。相同编码下，$k=4$ 的对比为：
-\par\vspace{3mm}
-\centering
-\begin{tikzpicture}[x=10mm,y=10mm]
- \node[anchor=west,text=Muted,font=\smt] at (0,2.76) {核心探测次数降幅};
- \node[anchor=east,text=Muted,font=\smt] at (10.03,2.76) {查询加速比};
- \draw[Line] (0,-.43)--(0,2.45);
- \foreach \y/\label/\value/\ratio/\tone in {2.05/Wiki-Vote/24.1/1.28/Teal,1.05/Gnutella31/.1/.99/Edge,.05/Email-EuAll/3.1/1.01/Edge}{
-  \pgfmathsetmacro{\w}{7*\value/24.1}
-  \node[anchor=east,text=Navy,font=\smt] at (-.14,\y) {\label};
-  \fill[\tone] (0,\y-.18) rectangle (\w,\y+.18);
-  \ifdim \value pt<1pt
-     \node[anchor=west,font=\smt,text=Navy] at (\w+.06,\y) {0.1\%};
-  \else
-     \node[anchor=west,font=\smt,text=Navy] at (\w+.06,\y) {\value\%};
-  \fi
-  \node[anchor=east,font=\bfseries,text=Navy] at (10.03,\y) {\pgfmathprintnumber[fixed,precision=2,fixed zerofill]{\ratio}$\times$};
- }
+\begin{frame}{查询快，但全表太大}
+\begin{columns}[T,onlytextwidth]
+\column{.45\textwidth}
+\lead{按查询搜索}
+{\large 从起点向外扩展}\par\vspace{2mm}
+不保存点对答案；固定图上反复查询，可能重复访问同一批点和边。
+\column{.48\textwidth}
+\lead{预计算全表}
+{\large 直接读交叉格}\par\vspace{2mm}
+每个点各占一行一列。即使每对只用一位，仍需要 $n^2$ 位。
+\end{columns}
+\par\vspace{5mm}
+\begin{tikzpicture}[x=1mm,y=1mm]
+ \fill[Light] (0,0) rectangle (138,15);
+ \node[anchor=west,text=Navy,font=\smt] at (3,7.5) {Email-EuAll：265,214 个点，稠密全表约};
+ \node[anchor=east,text=Teal,font=\large\bfseries] at (134,7.5) {8.19 GiB};
 \end{tikzpicture}
-\par\raggedright
-\linefocus{期末改进：在建表时算好两类端点之间的答案。}
-\footdata{数据来自期中实验，按查询批次配对取加速比的几何均值，不与期末绝对耗时直接比较。}
+\linefocus{能不能保留查表的速度，只把不同的答案行列存下来？}
+\footdata{全表容量按每点对一位计算，未计行对齐与辅助结构。}
 \end{frame}

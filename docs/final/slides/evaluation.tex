@@ -15,11 +15,11 @@ Gnutella31 & 62,586 & 147,892\\
 Email-EuAll & 265,214 & 418,956\\\bottomrule
 \end{tabular*}}
 \par\vspace{3mm}\smt
-主实验 $k=4$。同一 C++ 程序比较期中 Hybrid 加剪枝与 BSBI。
+主实验 $k=4$。同一 C++ 程序比较Hybrid 加支配剪枝基线与 BSBI。
 \column{.455\textwidth}
 \lead{每张图的查询构成}
 \begin{tikzpicture}[x=10mm,y=10mm]
- \node[anchor=west,text=Navy,font=\smt] at (0,2.95) {打乱期中查询};
+ \node[anchor=west,text=Navy,font=\smt] at (0,2.95) {打乱的混合查询};
  \fill[FBlue] (0,2.25) rectangle (4.25,2.62);
  \node[anchor=west,text=white,font=\smt\bfseries] at (.08,2.43) {30,000 条};
  \node[anchor=west,text=Navy,font=\smt] at (0,1.94) {均匀抽取新点对};
@@ -132,7 +132,7 @@ Email-EuAll & Dict & 265,214 & 36,509 & \T{34,640} & 26,282 & \T{25,669}\\
 \end{tikzpicture}
 \column{.34\textwidth}
 \lead{只求更小}
-\smt 旧 Hybrid16 用 \NarrowSpace{} MiB，小于主表 Sparse16 的 \SparseSpace{} MiB。
+\smt Hybrid16 基线 用 \NarrowSpace{} MiB，小于主表 Sparse16 的 \SparseSpace{} MiB。
 \par\vspace{2.2mm}
 \lead{相近的查询耗时}
 BSBI Inline \InlTime{} 纳秒、\InlSpace{} MiB。\par
