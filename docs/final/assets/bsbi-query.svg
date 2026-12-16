@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="366" viewBox="0 0 1080 366" role="img" aria-labelledby="title desc">
+  <title id="title">到达 u，起点 a 需要三跳，起点 c 只要两跳</title>
+  <desc id="desc">有向边 a 到 p、b 到 p、c 到 p、c 到 q、p 到 q、q 到 u、q 到 v。a 和 b 共享起点行，u 和 v 共享终点列。右图是 k 为 2 的部分可达表，列依次为 p、q、u 与 v 所在的组。a 和 b 行为 1、1、0，c 行为 1、1、1。</desc>
+  <defs>
+    <marker id="grey" markerWidth="12" markerHeight="12" refX="10" refY="6" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 12 6 0 12 3 6Z" fill="#8299ab"/>
+    </marker>
+    <marker id="blue" markerWidth="14" markerHeight="14" refX="12" refY="7" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 14 7 0 14 3 7Z" fill="#1766a3"/>
+    </marker>
+    <marker id="green" markerWidth="14" markerHeight="14" refX="12" refY="7" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 14 7 0 14 3 7Z" fill="#00776e"/>
+    </marker>
+    <marker id="ink" markerWidth="14" markerHeight="14" refX="12" refY="7" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 14 7 0 14 3 7Z" fill="#15334d"/>
+    </marker>
+    <pattern id="paper" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="#d4e1e9"/>
+    </pattern>
+    <style>
+      .math { font-family: Georgia, 'Times New Roman', 'Liberation Serif', serif; font-size:38px; font-style:italic; text-anchor:middle; }
+      .ui { font-family:'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif; font-size:23px; font-weight:600; }
+      .bit { font-family:'DejaVu Sans Mono',Consolas,monospace; font-size:34px; font-weight:700; text-anchor:middle; }
+    </style>
+  </defs>
+  <rect width="1080" height="366" rx="18" fill="#f5f9fc"/>
+  <rect x="20" y="18" width="520" height="330" fill="url(#paper)"/>
+  <path d="M558 38V328" stroke="#cedee9" stroke-width="1.5"/>
+  <!-- The two endpoint partitions are independent. -->
+  <rect x="42" y="28" width="90" height="171" rx="45" fill="#e1eff9" stroke="#a6c9e2" stroke-width="1.5"/>
+  <rect x="428" y="28" width="90" height="171" rx="45" fill="#e7edf4" stroke="#bdcedb" stroke-width="1.5"/>
+  <g fill="none" stroke-linecap="round" stroke-width="3" stroke="#8299ab" marker-end="url(#grey)">
+    <path d="M117 145 185 124"/>
+    <path d="M108 245 196 142"/>
+    <path d="M377 123 439 144"/>
+  </g>
+  <g fill="none" stroke-linecap="round" stroke-width="4.5">
+    <path d="M117 82 185 103" stroke="#1766a3" marker-end="url(#blue)"/>
+    <path d="M253 113H310" stroke="#1766a3" marker-end="url(#blue)"/>
+    <path d="M119 269C236 269 347 247 347 150" stroke="#00776e" marker-end="url(#green)"/>
+    <path d="M377 103 439 83" stroke="#15334d" marker-end="url(#ink)"/>
+  </g>
+  <g fill="white" stroke-width="2.5" stroke="#8299ab">
+    <circle cx="87" cy="73" r="31" fill="#1766a3" stroke="#1766a3"/>
+    <circle cx="87" cy="154" r="31" stroke="#759bbc"/>
+    <circle cx="87" cy="269" r="31" fill="#00776e" stroke="#00776e"/>
+    <circle cx="221" cy="113" r="31" stroke="#1766a3"/>
+    <circle cx="347" cy="113" r="31" stroke="#15334d"/>
+    <circle cx="473" cy="73" r="31" fill="#15334d" stroke="#15334d"/>
+    <circle cx="473" cy="154" r="31"/>
+  </g>
+  <g class="math" fill="#15334d">
+    <text x="87" y="84" fill="white">a</text>
+    <text x="87" y="166" fill="#1766a3">b</text>
+    <text x="87" y="280" fill="white">c</text>
+    <text x="221" y="121">p</text>
+    <text x="347" y="121">q</text>
+    <text x="473" y="84" fill="white">u</text>
+    <text x="473" y="165">v</text>
+  </g>
+  <g class="ui" text-anchor="middle">
+    <text x="230" y="60" fill="#1766a3">a 到 u 需 3 跳</text>
+    <text x="254" y="312" fill="#00776e">c 到 u 只需 2 跳</text>
+  </g>
+  <!-- Only entries for the displayed source and target classes are shown. -->
+  <text class="ui" x="598" y="65" fill="#15334d">同一个终点，两种答案</text>
+  <text class="math" style="font-size:30px" x="985" y="65" fill="#49657c">k = 2</text>
+  <g class="math" fill="#15334d" style="font-size:34px">
+    <text x="764" y="128">p</text>
+    <text x="866" y="128">q</text>
+    <text x="980" y="128">{u, v}</text>
+    <text x="652" y="204" fill="#1766a3">{a, b}</text>
+    <text x="652" y="284" fill="#00776e">c</text>
+  </g>
+  <rect x="923" y="160" width="114" height="70" rx="9" fill="#1766a3"/>
+  <rect x="923" y="240" width="114" height="70" rx="9" fill="#00776e"/>
+  <path d="M599 151H1040M599 319H1040M710 91V319" stroke="#a9bfce" stroke-width="1.7"/>
+  <path d="M599 235H914M815 155V315" stroke="#cfdee8" stroke-width="1.5"/>
+  <g class="bit" fill="#526d81">
+    <text x="764" y="207">1</text>
+    <text x="866" y="207">1</text>
+    <text x="980" y="207" fill="white">0</text>
+    <text x="764" y="287">1</text>
+    <text x="866" y="287">1</text>
+    <text x="980" y="287" fill="white">1</text>
+  </g>
+</svg>

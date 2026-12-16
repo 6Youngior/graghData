@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BSBI · 从候选枚举到查表</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink:#112d47; --blue:#1766a3; --teal:#00776e; --soft:#e9f3fc; --mint:#e0f5f1;
+  --line:#d1dee8; --dim:#4e687d; --edge:#8ba0b0; --paper:#f8fafb; --rust:#a34822;
+  --serif: Georgia, "Noto Serif CJK SC","Songti SC","STSong","SimSun",serif;
+  --sans: "Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --mono: "SFMono-Regular", Consolas,"Liberation Mono",monospace;
+  font: 16px/1.55 var(--sans); color: var(--ink); background:var(--paper);
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p,figure {margin:0}
+button,select {font:inherit; color:inherit; background:none; border:0; border-radius:6px; cursor:pointer; padding:8px 12px; min-height:42px; touch-action:manipulation}
+button {display:inline-flex; align-items:center; justify-content:center; gap:7px; font-weight:600; line-height:1.2}
+button:hover:not(:disabled),select:hover {background-color:var(--soft); color:var(--blue)}
+button:focus-visible,select:focus-visible {outline:3px solid #c26915; outline-offset:3px}
+button:disabled {color:#a2b0b9; cursor:default}
+button[aria-pressed=true] {color:var(--blue);background:var(--soft)}
+button.primary {background:var(--blue); color:#fff; border:1px solid var(--blue)}
+button.primary:hover:not(:disabled) {background:#0c4c80; color:#fff}
+button.outline, select {border:1px solid var(--line);background:white}
+[hidden] {display:none !important}
+strong {font-weight:700}
+i {font:italic 1.15em Georgia, "Times New Roman",serif}
+sub {font-size:.72em}
+code,.mono {font:600 1em var(--mono)}
+svg.icon {width:18px; height:18px; flex:none; fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap {width:min(1190px,92vw); margin:auto}
+header {background:white; border-bottom:1px solid var(--line)}
+header .wrap,.brand,.actions,.choices,.frame-head,.readout,.result,.cover-line,footer,.keys,.row,.selection,.mode,.progress,nav {display:flex; align-items:center}
+header .wrap, .frame-head,.readout,footer,.row {justify-content:space-between;gap:10px}
+header .wrap {height:70px}
+.brand {gap:12px}
+.brand strong {font:700 25px/1 Georgia,serif;letter-spacing:.02em}
+.brand svg {width:34px;height:34px}
+.brand span {border-left:1px solid var(--line);padding-left:14px; font-weight:550;color:var(--dim);font-size:15px}
+.actions,.mode {gap:4px}
+.actions {font-size:15px}
+#fullscreen {padding:8px 10px; margin-left:8px;color:var(--dim)}
+#fullscreen svg {width:21px;height:21px}
+main {padding:clamp(22px,4.5vh,48px) 0 12px}
+.intro {margin:0 0 clamp(16px,3.1vh,32px)}
+h1 {font:700 clamp(26px,3.15vw,43px)/1.34 var(--serif); letter-spacing:.005em;text-wrap:balance}
+h1 i {color:var(--blue);font-weight:500}
+#lead {margin-top:9px;font-size:clamp(16px,1.35vw,19px); color:var(--dim)}
+.frame {display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);border:1px solid var(--line); border-radius:12px;background:white;overflow:hidden;min-height:clamp(410px,53.5vh,530px)}
+figure {display:grid; grid-template-rows:auto 1fr auto; min-width:0;background:#fbfdff;border-right:1px solid var(--line)}
+.frame-head,.readout {padding:13px clamp(15px,2vw,27px); min-height:64px}
+.frame-head {border-bottom:1px solid #e0e9f0; font-size:15px;color:var(--dim)}
+#pair {display:flex;align-items:center;gap:15px}
+#pair .match {display:inline-flex;align-items:center;gap:12px;font:500 20px var(--serif); color:var(--ink)}
+#pair .match i {font-size:27px}
+#pair .limit {border-left:1px solid var(--line);padding-left:15px}
+#pair .limit i {font-size:20px}
+#legend {font-size:14px}
+#graph {display:flex;align-items:center;justify-content:center;background:radial-gradient(#dae4ee .85px,transparent .95px) center center/17px 17px; min-height:250px;position:relative}
+#graph svg {display:block; width:100%; height:100%;position:absolute;inset:0}
+.node {fill:white;stroke:var(--edge);stroke-width:2.3}
+.node-label {fill:var(--ink);font:italic 30px Georgia,"Times New Roman",serif;text-anchor:middle}
+.svg-note {font:600 16px var(--sans); text-anchor:middle}
+.hop {font:600 15px var(--mono);fill:white;text-anchor:middle}
+.trace {stroke-dasharray:1;animation:draw .42s ease-out both; animation-delay:var(--delay)}
+@keyframes draw {from {stroke-dashoffset:1}to {stroke-dashoffset:0}}
+.pop {animation:pop .28s ease-out both}
+@keyframes pop {from {opacity:.12;transform:translateY(4px)}to {opacity:1;transform:none}}
+.readout {background:white;border-top:1px solid var(--line);font-size:15px;color:var(--dim)}
+#path {line-height:1.35}
+#path i {font-size:24px}
+#path .arrow {font-size:18px;padding:0 6px;vertical-align:2px}
+.result {gap:6px;color:var(--teal);font-weight:700;white-space:nowrap;font-size:16px}
+.result.no,.no {color:var(--rust)}
+.result.idle {color:var(--blue)}
+#info {padding:clamp(19px,2.2vw,34px); align-content:center;display:grid; min-width:0;}
+#content {display:flex;flex-direction:column;gap:clamp(14px,2.1vh,22px)}
+#content h2 {font:700 clamp(21px,1.85vw,28px)/1.38 var(--serif)}
+.kicker {font:700 13px/1.4 var(--sans); color:var(--blue);letter-spacing:.07em;margin-bottom:7px}
+#content p, #content .prose {font-size:clamp(16px,1.32vw,18px);line-height:1.72;color:var(--dim)}
+#content p strong {color:var(--ink)}
+#content i {color:var(--ink)}
+#content .note {font-size:15px;line-height:1.65;color:var(--dim)}
+.choices {gap:10px;flex-wrap:wrap}
+.choices button {border:1px solid var(--line);padding:9px 16px;min-height:45px}
+.choices i {font-size:22px}
+.choices button[aria-pressed=true] {border-color:var(--blue)}
+.choices .yes[aria-pressed=true] {background:var(--mint);color:var(--teal);border-color:var(--teal)}
+.guess .choices button {flex:1;min-height:50px}
+.explain {display:flex;align-items:center;justify-content:center;gap:10px; font:500 clamp(20px,2.1vw,31px) var(--serif);color:var(--blue); text-align:center; padding:12px 0;background:#f1f7fc;border-radius:6px}
+.explain small {display:block;font:500 14px var(--sans); color:var(--dim);margin-top:5px}
+.explain b {font-family:var(--sans);font-weight:400;font-size:.85em}
+.explain span {min-width:62px}
+.rows {border-top:1px solid var(--line)}
+.row {padding:11px 2px; border-bottom:1px solid var(--line);font-size:16px}
+.row .set {font:600 17px var(--mono)}
+.row .em, .em {color:var(--teal);font-weight:700}
+#content .row i {font-size:23px}
+#content .match {font-size:20px}
+table {width:100%;border-spacing:0;border-collapse:separate;text-align:center;table-layout:fixed;font-size:16px;font-variant-numeric:tabular-nums}
+th,td {padding:6px 2px;border-bottom:1px solid #e1eaf1}
+th {font-weight:600; color:var(--dim);font-family:var(--mono)}
+th:first-child {width:24%}
+th:nth-child(2){width:24%}
+th.axes {font:600 13px/1.3 var(--sans)}
+tbody tr:last-child th,tbody tr:last-child td {border-bottom:none}
+td {font:500 18px var(--mono);color:#627a8b}
+td.one {background:#eff8f7;color:#00695f;font-weight:700}
+td.fresh {background:#d1efe8;color:#005c51;animation:light .45s ease-out}
+th.lit,td.lit {background:var(--soft);color:var(--blue);font-weight:700}
+td.lit.one {background:#d9f3ef;color:var(--teal)}
+td.focus {background:var(--rust);color:white;font-weight:700;border-radius:5px}
+td.focus.one {background:var(--teal);color:white}
+td.focus.skip {background:#f0f3f6;color:#526476;box-shadow:inset 0 0 0 2px #95a5b2}
+@keyframes light {from {background:#70cfbc} to{background:#d1efe8}}
+#content .bits {font:600 17px var(--mono);color:var(--blue);letter-spacing:.08em;white-space:nowrap}
+#content .formula {padding:10px 15px 10px 16px;border-left:3px solid var(--blue);background:#f1f7fc;font-size:16px;color:var(--ink)}
+#content .formula i {font-size:20px}
+#selection {display:flex;width:100%;gap:13px;flex-wrap:wrap}
+#selection label {display:flex;align-items:center; gap:7px;font-weight:600}
+#selection select {padding:4px 9px;min-height:40px;font:italic 22px var(--serif);color:var(--ink)}
+#selection label:last-child select {font:600 16px var(--sans)}
+#selection .swap {padding:5px; min-width:40px}
+#free-foot {display:flex;align-items:center;justify-content:space-between;gap:13px;padding:20px 0;font-size:15px;color:var(--dim)}
+#free-foot button {flex:none}
+footer {padding:20px 0 12px;gap:18px}
+nav {flex:1; gap:5px}
+nav button {flex:1; padding:12px 0 7px;position:relative;border-radius:0; color:var(--dim);font-size:14px}
+nav button span {display:flex; position:absolute;top:0;left:0;right:0;gap:3px}
+nav button b {height:4px;border-radius:2px; background:#d5e1eb;flex:1}
+nav button .past {background:#8cb8d7}
+nav button .now {background:var(--blue)}
+nav button[aria-current=step] {color:var(--blue)}
+.keys {gap:8px}
+.keys button {white-space:nowrap;font-size:15px;}
+.keys #prev {padding:8px 10px; min-width:42px}
+.keys #next {min-width:102px}
+#play svg {width:16px;height:16px}
+#counter {font:500 14px var(--mono); color:var(--dim);white-space:nowrap;text-align:right}
+.shortcuts {text-align:right;font-size:13px;color:var(--dim)}
+#status {text-align:center;font-size:14px;color:var(--rust)}
+noscript {display:block; padding:20px}
+@media (min-width:1450px) and (min-height:860px){
+  .wrap {width:min(83vw,1420px)}
+  .frame {min-height:clamp(500px,55vh,650px)}
+  #info {padding:34px 40px}
+  th,td {padding:9px 3px}
+  #content p, #content .prose {font-size:20px}
+  #content .note,.row {font-size:17px}
+}
+@media (min-width:821px) and (max-height:790px) {
+  header .wrap {height:58px} main {padding-top:18px} .intro {margin-bottom:15px}
+  h1 {font-size:clamp(26px,2.8vw,35px)} #lead {margin-top:5px;font-size:16px}
+  .frame {min-height:clamp(354px,55vh,420px)} #info {padding:16px 23px}
+  .frame-head,.readout {padding:8px 20px;min-height:53px}
+  #content {gap:12px} #content h2 {font-size:22px} #content p, #content .prose {font-size:16px}
+  #content .note {font-size:14px} .kicker {margin-bottom:4px}
+  th,td {padding:5px 2px} .row {padding:8px 1px}
+  footer {padding:16px 0 7px}
+}
+@media (max-width:1010px) {
+  .wrap {width:94vw}.brand span {font-size:14px}
+  #selection {gap:4px}
+  #selection select {padding:4px 6px}
+  #info {padding:18px}
+  #legend {font-size:13px}
+  .frame {grid-template-columns:minmax(0,1.11fr) minmax(0,1fr)}
+  .choices button {padding:8px 12px}
+  footer {gap:11px}
+  .keys {gap:3px}
+}
+@media (max-width:820px) {
+  .wrap {width:min(94vw,620px)}
+  header .wrap {height:58px} .brand {gap:7px} .brand svg {width:25px;height:25px}
+  .brand strong {font-size:21px}.brand span,.shortcuts {display:none}
+  .actions {font-size:14px} .actions button {padding:7px 10px} #fullscreen {margin-left:0;padding:6px}
+  main {padding-top:15px}
+  .intro {margin-bottom:10px}
+  h1 {font-size:clamp(21px,5.5vw,30px)}
+  #lead {font-size:15px;margin-top:6px;line-height:1.5}
+  .frame {grid-template-columns:1fr; min-height:0}
+  figure {border:0;border-bottom:1px solid var(--line)}
+  .frame-head,.readout {padding:7px 14px;min-height:45px;gap:8px;font-size:14px}
+  #pair {gap:9px} #pair .limit {padding-left:9px} #pair .match {gap:7px}
+  #pair .match i,#path i {font-size:22px}
+  #path .arrow {font-size:16px;padding:0 4px}
+  .result {font-size:14px}
+  #graph {min-height:0;height:clamp(165px,46vw,260px)}
+  #info {padding:12px 14px}
+  #content {gap:8px}
+  #content h2 {font-size:21px}
+  #content p,#content .prose {font-size:15px;line-height:1.6}
+  .kicker {font-size:12px;margin-bottom:3px}
+  #info:has(table) .kicker {display:none} #info:has(table) h2 {font-size:18px}
+  th.axes {font-size:11px}
+  #content .formula {padding:8px 10px;font-size:15px}
+  #content .note {font-size:14px}
+  .choices {gap:6px}.choices button {padding:6px 10px}
+  .explain {gap:6px;font-size:23px;padding:9px 0}
+  .explain span {min-width:48px}.explain small {font-size:12px}
+  .row {font-size:14px;padding:8px 2px} .row .set {font-size:15px}
+  th,td {font-size:15px;padding:3px 1px}
+  #selection {gap:6px;justify-content:space-between} #selection label {gap:4px}
+  #selection .swap {min-width:34px}
+  footer {display:grid;grid-template-columns:1fr auto;position:relative;background:var(--paper);padding:12px 0 max(6px,env(safe-area-inset-bottom));gap:4px 9px;z-index:2}
+  nav {grid-column:1/-1;gap:3px;order:-1} nav button {min-height:38px;padding:11px 0 6px;font-size:13px}
+  #counter {text-align:left;padding-left:3px;font-size:13px}
+  .keys {gap:7px}
+  .keys button,#free-foot {font-size:14px}
+  #free-foot {padding-top:12px}
+}
+@media (max-width:390px) {
+  .actions button {padding:6px 7px} #fullscreen {padding:4px}
+  .brand strong {font-size:18px}
+  .frame-head,.readout {padding:6px 10px} #legend {font-size:12px}
+  #selection label {font-size:13px}
+  #selection .swap {min-width:25px}
+  #selection select {font-size:19px;padding:4px}
+  #selection {gap:3px}
+  #info {padding:13px}
+  nav button {font-size:12px} .keys {gap:3px}
+  .keys button {padding:6px 8px}.keys #next {min-width:89px}
+  .choices button {padding:6px 9px} .choices i {font-size:20px}
+}
+@media (prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important; transition:none!important}}
+@media print {header,footer,.shortcuts,#free-foot,.actions {display:none!important} body,.wrap {width:100%} .frame {grid-template-columns:1fr 1fr;min-height:0} #graph {height:280px} *{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><path d="M6 6L17 17 6 28M17 17L28 6M17 17L28 28" stroke="#1766a3" stroke-width="2.5" fill="none"/><g fill="#1766a3"><circle cx="6" cy="6" r="4"/><circle cx="6" cy="28" r="4"/><circle cx="17" cy="17" r="5"/></g><g fill="#00776e"><circle cx="28" cy="6" r="4"/><circle cx="28" cy="28" r="4"/></g></svg>
+      <strong>BSBI</strong><span>从候选枚举到查表</span>
+    </div>
+    <div class="actions">
+      <div class="mode" role="group" aria-label="演示模式">
+        <button id="guide" aria-pressed="true">分步演示</button>
+        <button id="free" aria-pressed="false">自由查询</button>
+      </div>
+      <button id="fullscreen" title="切换全屏 (F)" aria-label="切换全屏">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<noscript>请在浏览器中启用 JavaScript 后打开此文件。演示可完全离线运行。</noscript>
+<main class="wrap">
+  <section class="intro" aria-live="polite" aria-atomic="true">
+    <h1 id="question"></h1><p id="lead"></p>
+  </section>
+  <div class="frame">
+    <figure aria-label="七点有向图">
+      <div class="frame-head">
+        <div id="pair"></div><span id="legend"></span>
+        <div id="selection" hidden>
+          <label>起点<select id="source" aria-label="起点"></select></label>
+          <button class="swap" id="swap" title="交换起点和终点" aria-label="交换起点和终点"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg></button>
+          <label>终点<select id="target" aria-label="终点"></select></label>
+          <label>上限<select id="budget" aria-label="跳数上限"><option value="1">1 跳</option><option value="2">2 跳</option><option value="3">3 跳</option></select></label>
+        </div>
+      </div>
+      <div id="graph"></div>
+      <figcaption class="readout">
+        <div id="path"></div><div class="result" id="answer" role="status" aria-live="polite"></div>
+      </figcaption>
+    </figure>
+    <article id="info"><div id="content"></div></article>
+  </div>
+  <footer id="controls">
+    <span id="counter"></span>
+    <nav id="rail" aria-label="跳转到章节"></nav>
+    <div class="keys">
+      <button class="outline" id="prev" aria-label="上一步" title="上一步 (←)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg></button>
+      <button id="play" title="播放或暂停 (空格)"></button>
+      <button class="primary" id="next"></button>
+    </div>
+  </footer>
+  <div class="shortcuts" id="tips">← → 切换步骤　 空格 播放或暂停　 F 全屏</div>
+  <div id="free-foot" hidden><span>图上的路径仅用来解释答案。查询本身只返回是或否。</span><button class="outline" id="back">返回演示</button></div>
+  <div id="status" role="status"></div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const vertices = [..."abcpquv"];
+const pos = {a:[75,58],b:[75,169],c:[75,280],p:[230,139],q:[389,139],u:[544,58],v:[544,220]};
+const edges = ["ap","bp","cp","cq","pq","qu","qv"];
+const out = {}, incoming = {};
+for (const node of vertices) {
+  out[node] = edges.filter(e => e[0] === node).map(e => e[1]);
+  incoming[node] = edges.filter(e => e[1] === node).map(e => e[0]);
+}
+
+// Equal outgoing sets identify rows. Equal incoming sets identify columns.
+function partition(adjacency) {
+  const classOf = {}, groups = [], signatures = new Map();
+  for (const v of vertices) {
+    const signature = [...adjacency[v]].sort().join(",");
+    if (!signatures.has(signature)) {
+      signatures.set(signature, groups.length);
+      groups.push([]);
+    }
+    classOf[v] = signatures.get(signature);
+    groups[classOf[v]].push(v);
+  }
+  return {classOf,groups};
+}
+const src = partition(out), dst = partition(incoming);
+const rowOf = v => src.classOf[v], colOf = v => dst.classOf[v];
+const bit = (row,col) => (row >>> col) & 1;
+// Four target classes fit in one JS integer. Each D[r] is a separate fixed-r index.
+const D = [null,src.groups.map(([v]) =>
+  out[v].reduce((mask,n) => mask | (1 << colOf(n)),0))];
+for (let r=1; r<3; ++r) {
+  D.push(src.groups.map(([v],i) =>
+    out[v].reduce((mask,n) => mask | D[r][rowOf(n)], D[r][i])));
+}
+function query(s,t,k) {
+  return s === t || Boolean(bit(D[k][rowOf(s)],colOf(t)));
+}
+// Used only to draw an explanation of an answer, not to answer a BSBI query.
+function witness(s,t) {
+  const queue = [[s]], seen = new Set([s]);
+  for (const path of queue) {
+    const v = path[path.length-1];
+    if (v === t) return path;
+    for (const n of out[v]) if (!seen.has(n)) {
+      queue.push([...path,n]); seen.add(n);
+    }
+  }
+  return [];
+}
+const textVar = value => '<i>'+value+'</i>';
+const setLabel = group => group.length>1 ? '{'+group.join(',')+'}' : group[0];
+const joinPath = path => path.map(textVar).join('<span class="arrow">→</span>');
+const match = (s,t) => '<span class="match">'+textVar(s)+' → '+textVar(t)+'</span>';
+const icon = path => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
+const blue = '#1766a3', teal = '#00776e', rust = '#a34822', gray = '#8ba0b0';
+const chapters = [['问题',0],['候选枚举',1],['端点分组',3],['位传播',4],['查表',7],['零跳',8]];
+const story = [
+  ['a','u',2,'临时换教室，<i>u</i> 能及时收到通知吗？','先告诉 a。每轮，刚收到通知的人沿箭头转发给其他同学。离上课只够传两轮。'],
+  ['a','u',2,'传了两轮，通知只到 <i>q</i>','沿一条边转发叫一跳。从 a 到 u 至少要三跳：先到 p，再到 q，最后才是 u。'],
+  ['c','u',2,'换成 <i>c</i> 发，<i>u</i> 刚好赶上','c 可以直接通知 q，q 再转给 u。若先检查经过 p 的路线，就要试到第二个候选才命中。'],
+  ['a','u',3,'换人再问，每次都得重新试吗？','若经常问“谁能在规定轮数内通知谁”，可以提前算好答案。先看哪些人能共用一行或一列。'],
+  ['a','u',1,'第一轮，只点亮直达的目标','每个源类只取一个代表。它向谁连边，就把对应目标类的那一位置为 1。'],
+  ['a','u',2,'第二轮，<i>c</i> 比 <i>a</i> 先到 <i>u</i>','保留已经点亮的格子，再按位合并每个出邻居上一轮的答案。'],
+  ['a','u',3,'第三轮，两行答案恰好相同','三跳内，a 和 c 都能到 p、q、u、v。即使第一步不同，最终答案也可以共享存储。'],
+  ['a','u',3,'四个不同的提问，共用同一个答案','起点决定行，终点决定列。试着切换下方的点对，观察路径和表中选中的格子。'],
+  ['a','a',2,'为什么不能把零跳写进共享表？','a 到自身不用走任何边，但 a 到 b 根本没有路径。这两个问题却对应同一格。']
+];
+const url = new URLSearchParams(location.search);
+let step = Math.min(9,Math.max(1,parseInt(url.get('step'),10) || 1))-1;
+let freeMode = false, timer = null, example = '', guess = null;
+let s='a', t='u', k=2;
+const last = story.length-1;
+
+// Stable coordinates keep the graph in place while the highlighted argument changes.
+function segment(edge) {
+  const [[x,y],[u,v]] = [...edge].map(n=>pos[n]);
+  if (edge === 'cq') return 'M104 282 Q298 307 375 166';
+  const dx = u-x, dy = v-y, length = Math.hypot(dx,dy);
+  return 'M'+(x+dx*28/length)+' '+(y+dy*28/length)+'L'+(u-dx*32/length)+' '+(v-dy*32/length);
+}
+function edgeTag(x,y,word,color) {
+  return '<circle cx="'+x+'" cy="'+y+'" r="13" fill="'+color+'" stroke="#fff" stroke-width="2"/>'+
+    '<text class="hop" x="'+x+'" y="'+(y+5)+'">'+word+'</text>';
+}
+function graph(path,success) {
+  const frame = freeMode ? -1 : step;
+  const cover = frame === 1 || frame === 2;
+  const group = [3,4,5,6,7].includes(frame);
+  const initial = frame === 0 && guess === null;
+  const colors = {gray,blue,teal,rust};
+  let art = '<svg viewBox="0 0 620 338" role="img" aria-labelledby="gTitle gDesc">'+
+    '<title id="gTitle">七点有向图：'+s+' 到 '+t+'，上限 '+k+' 跳</title>'+
+    '<desc id="gDesc">边为 '+edges.map(e=>e[0]+' 到 '+e[1]).join('、')+'。'+
+    (initial || frame === 3 ? '' : path.length ? '路径：'+path.join(' 到 ')+'。':'两点之间没有有向路径。')+'</desc><defs>';
+  for (const [id,color] of Object.entries(colors)) {
+    art += '<marker id="m-'+id+'" viewBox="0 0 12 12" markerWidth="13" markerHeight="13" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">'+
+      '<path d="M1 0L12 6 1 12 3.5 6Z" fill="'+color+'"/></marker>';
+  }
+  art += '</defs>';
+  function box(x,y,w,h,color) {
+    return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="29" stroke="'+color+'" fill="'+color+'" fill-opacity=".052" stroke-width="1.8" stroke-dasharray="6 5"/>';
+  }
+  function note(x,y,label,color){
+    return '<text class="svg-note" x="'+x+'" y="'+y+'" fill="'+color+'">'+label+'</text>';
+  }
+  if (cover) art += box(184,91,251,96,blue)+note(309,76,'顶点覆盖 S = {p, q}',blue);
+  if (group) {
+    art += box(33,17,84,195,blue)+box(502,17,84,245,teal);
+    art += note(75,235,'同一源类',blue)+note(544,286,'同一目标类',teal);
+  }
+  if (frame===8) art += box(33,17,84,195,blue)+note(75,235,'同一源类',blue);
+  const route = path.slice(1).map((v,i)=>path[i]+v);
+  const tags = {ap:[151,97],bp:[148,155],cp:[152,210],cq:[269,260],pq:[309,139],qu:[469,98],qv:[469,181]};
+  let labels = '';
+  for (const e of edges) {
+    let order = route.indexOf(e), hue='gray', dashed=false;
+    const active = !initial && frame!==3 && order>=0;
+    if (initial && e==='ap') hue='blue';
+    if (active && order<k) hue = success ? 'teal' : 'blue';
+    if (active && order>=k && order===k) {hue='rust';dashed=true}
+    if (frame===1) {hue = e==='pq' ? 'rust' : ['ap','qu'].includes(e) ? 'blue':'gray';dashed=e==='pq'}
+    if (frame===2 && e==='cp') {hue='rust';dashed=true}
+    if (frame===3) hue = ['ap','bp'].includes(e) ? 'blue' : ['qu','qv'].includes(e) ? 'teal':'gray';
+    const d = segment(e);
+    const color = colors[hue];
+    art += '<path d="'+d+'" fill="none" stroke="'+(hue==='gray' || dashed ? color:'#cddce6')+
+      '" stroke-width="'+(dashed?3.5:2.7)+'" '+(dashed?'stroke-dasharray="8 7" ':'')+'marker-end="url(#m-'+hue+')"/>';
+    if (hue!=='gray' && !dashed) art += '<path class="trace" style="--delay:'+((frame===3 ? 0:Math.max(0,order))*.35)+'s" d="'+d+
+      '" pathLength="1" stroke="'+color+'" stroke-width="4.6" stroke-linecap="round" fill="none"/>';
+    if (active && order<k && frame!==1) labels+=edgeTag(...tags[e],order+1,color);
+  }
+  if (initial) labels += edgeTag(...tags.ap,1,blue)+note(230,91,'第 1 轮',blue);
+  if (frame===1) labels += note(309,168,'还需 1 跳',rust);
+  if (frame===2) labels += note(316,168,'无需再走',teal);
+  art += labels;
+  for (const v of vertices) {
+    const [x,y]=pos[v];
+    const srcPoint=v===s, tgtPoint=v===t, both=srcPoint&&tgtPoint;
+    const reached = initial ? v==='p' : frame!==3 && path.slice(1,k+1).includes(v);
+    const tint = both?teal:srcPoint?blue:tgtPoint?teal:
+      frame===3 && v==='b'?blue :frame===3 && v==='v'?teal:
+      reached ? (success?teal:blue):cover && 'pq'.includes(v)?blue:gray;
+    const solid = srcPoint || tgtPoint;
+    const fill = solid ? tint : tint===blue ? '#e8f2fa' : tint===teal?'#dff5f1':'white';
+    if (solid) art += '<circle cx="'+x+'" cy="'+y+'" r="31.5" stroke="'+(both?blue:tint)+'" stroke-width="2" opacity="'+(both?1:.32)+'" fill="none"/>';
+    art += '<circle class="node" cx="'+x+'" cy="'+y+'" r="25.5" style="fill:'+fill+';stroke:'+tint+'"/>'+
+      '<text class="node-label" x="'+x+'" y="'+(y+9)+'" style="fill:'+(solid?'white':'#112d47')+'">'+v+'</text>';
+    if (both) art += note(x+50,y+5,'0',teal);
+  }
+  $('graph').innerHTML=art+'</svg>';
+}
+function matrix({highlight=true,build=false,skip=false}={}) {
+  const chosenRow = rowOf(s),chosenCol=colOf(t);
+  let result='<table aria-label="一至 '+k+' 跳的正长度答案表"><thead><tr><th scope="col" class="axes">行 ＼ 列</th>';
+  dst.groups.forEach((col,j)=>{
+    result+='<th scope="col" class="'+(highlight && j===chosenCol?'lit':'')+'">'+setLabel(col)+'</th>';
+  });
+  result+='</tr></thead><tbody>';
+  src.groups.forEach((row,i)=>{
+    const selected=highlight && i===chosenRow;
+    result+='<tr><th scope="row" class="'+(selected?'lit':'')+'">'+setLabel(row)+'</th>';
+    dst.groups.forEach((col,j)=>{
+      const value=bit(D[k][i],j);
+      const fresh=build && value && (k===1 || !bit(D[k-1][i],j));
+      const focus=selected && j===chosenCol;
+      const color=focus?'focus'+(skip?' skip':''):selected || (highlight&&j===chosenCol)?'lit':fresh?'fresh':'';
+      result+='<td class="'+color+(value?' one':'')+'"'+(focus?' aria-selected="true"':'')+'>'+value+'</td>';
+    });
+    result+='</tr>';
+  });
+  return result+'</tbody></table>';
+}
+function heading(tag,title) {
+  return '<div><div class="kicker">'+tag+'</div><h2>'+title+'</h2></div>';
+}
+function pairButtons(pairs) {
+  return '<div class="choices" role="group" aria-label="切换示例点对">'+pairs.map(pair=>
+    '<button data-pair="'+pair+'" aria-pressed="'+(pair===s+t)+'">'+match(...pair)+'</button>'
+  ).join('')+'</div>';
+}
+function detail(success) {
+  const hit = bit(D[k][rowOf(s)],colOf(t));
+  if (freeMode) {
+    const explanation = s===t
+      ? '原始点号相同，<strong>零跳即达</strong>。灰框只标出对应位置，无需读取表格。'
+      : '第 '+(rowOf(s)+1)+' 行、第 '+(colOf(t)+1)+' 列的值为 <strong>'+hit+'</strong>。'+
+        (success?'存在长度为 1 至 '+k+' 的有向游走。':'在这个跳数上限内不可达。');
+    return heading('BSBI · 固定 k = '+k,'正长度答案表')+matrix({skip:s===t})+
+      '<p class="formula">'+explanation+'</p><p class="note">每个跳数上限单独建表。切换上限时，改查另一张已建好的表。</p>';
+  }
+  switch(step) {
+    case 0:
+      return heading('消息接力','第一轮，a 只能告诉 p')+
+        '<p>第二轮由 <i>p</i> 转发。沿着箭头看，<i>u</i> 能在这轮结束前收到通知吗？</p>'+
+        '<div class="guess"><div class="choices" role="group" aria-label="你的判断">'+
+        '<button data-guess="yes" aria-pressed="'+(guess==='yes')+'">能到</button>'+
+        '<button class="yes" data-guess="no" aria-pressed="'+(guess==='no')+'">不能到</button></div></div>'+
+        '<p class="note" role="status">'+(guess===null ? '选择答案查看路径，或按“下一步”看推导。':
+          guess==='no'?'答对了。第二跳只到 q，还要再走一跳。':'第二跳到的是 q，不是 u。虚线标出了还差的那一跳。')+'</p>';
+    case 1:
+      return heading('K-Reach · 候选枚举','中间还能走几跳？')+
+        '<p>把 <i>p</i> 和 <i>q</i> 选作顶点覆盖，每条边至少有一个端点在里面。</p>'+
+        '<div class="explain"><span>2<small>总预算</small></span><b>−</b><span>1<small>进入</small></span><b>−</b><span>1<small>离开</small></span><b>=</b><span>0<small>剩余</small></span></div>'+
+        '<p>只有一对候选 <strong>(<i>p</i>, <i>q</i>)</strong>。它们相距 1 跳，超过剩余预算，所以不可达。</p>';
+    case 2:
+      return heading('K-Reach · 候选枚举','同样剩零跳，要查两对候选')+
+        '<p>从 <i>c</i> 可进 <strong>{<i>p</i>, <i>q</i>}</strong>，到 <i>u</i> 必须从 <strong>{<i>q</i>}</strong> 出来。中间不许再走一步。</p>'+
+        '<div class="rows"><div class="row"><span>(<i>p</i>, <i>q</i>)</span><span>距离 1 &gt; 0</span><strong class="no">未命中</strong></div>'+
+        '<div class="row"><span>(<i>q</i>, <i>q</i>)</span><span>距离 0 ≤ 0</span><strong class="em">命中</strong></div></div>'+
+        '<p class="note">零跳时，p 和 q 分别只能到自己，谁也替代不了谁。若先查 (q, q)，则一次就命中。</p>';
+    case 3:
+      return heading('BSBI · 双向签名','共享的是答案，不是顶点')+
+        '<div class="rows"><div class="row"><span class="set">{a,b}</span><span>出邻居都是 {p}</span><strong style="color:var(--blue)">同一行</strong></div>'+
+        '<div class="row"><span class="set">{u,v}</span><span>入邻居都是 {q}</span><strong class="em">同一列</strong></div></div>'+
+        '<p>把 <i>a</i> 换成 <i>b</i>，第一步不变；把 <i>u</i> 换成 <i>v</i>，最后一步仍然合法。只要走了至少一步，答案就能共享。</p>'+
+        '<p class="note">7 个点按出邻居分成 5 个源类，按入邻居分成 4 个目标类。</p>';
+    case 4: case 5: case 6: {
+      const rule = [
+        '从 <i>a</i> 或 <i>b</i> 出发都只到 <i>p</i>，所以第一行只有 <i>p</i> 列为 1。',
+        '从 <i>a</i> 先到 <i>p</i>，再到 <i>q</i>。相比之下，<i>c</i> 可以直接到 <i>q</i>，第二跳就能到 <i>u</i>。',
+        '前两行都变成 <span class="bits">0 1 1 1</span>。这是传播后整行相同，不是出邻居相同。'
+      ][step-4];
+      return heading('BSBI · 第 '+k+' 轮传播',k===1?'走一步能到谁？':'走 1 至 '+k+' 步能到谁？')+
+        matrix({build:true})+'<p class="formula">'+rule+'</p>';
+    }
+    case 7:
+      return heading('BSBI · 固定 k = 3','选中同一行、同一列')+
+        pairButtons(['au','bu','av','bv'])+matrix()+
+        '<p class="note">四个点对共用 <strong>{a,b}</strong> 行和 <strong>{u,v}</strong> 列。交点为 1，均可达。</p>';
+    case 8:
+      return heading('BSBI · 零跳判断','先比较原始点号')+
+        pairButtons(['aa','ab'])+
+        '<div class="rows"><div class="row"><span>原始点号</span><strong>'+textVar(s)+(s===t?' = ':' ≠ ')+textVar(t)+'</strong></div>'+
+        '<div class="row"><span>正长度答案格</span><span class="mono">{a,b} × {a,b,c}</span><strong>0</strong></div></div>'+
+        '<p class="formula">'+(s===t?'原始点号相同，<strong>零跳即达</strong>，不用查表。':'原始点号不同，查表得到 <strong>0</strong>，所以不可达。')+'</p>'+
+        '<p class="note">结论：同点直接答“是”，不同点才查正长度答案表。</p>';
+  }
+}
+function showProgress() {
+  $('counter').textContent=(step+1)+' / '+story.length;
+  $('prev').disabled=step===0;
+  $('next').innerHTML=step===last?'从头再看':('下一步'+icon('M4 12h16m-6-6 6 6-6 6'));
+  $('rail').querySelectorAll('button').forEach((button,index)=>{
+    const start=chapters[index][1], end=chapters[index+1]?.[1] ?? story.length;
+    if (start<=step && step<end) button.setAttribute('aria-current','step');
+    else button.removeAttribute('aria-current');
+    button.querySelectorAll('b').forEach((piece,j)=>{
+      piece.className=start+j===step?'now':start+j<step?'past':'';
+    });
+  });
+}
+function updatePlayButton() {
+  $('play').innerHTML=timer ? icon('M8 5v14m8-14v14')+'暂停' : icon('M6 4v16l13-8z')+'播放';
+  $('play').setAttribute('aria-label',timer?'暂停':'播放');
+}
+function stop() {
+  clearTimeout(timer);
+  timer=null;
+  updatePlayButton();
+}
+function schedule() {
+  timer=setTimeout(()=>{
+    if (freeMode) return stop();
+    step++;
+    example=''; guess=null;
+    render();
+    if (step>=last) stop();
+    else schedule();
+  },[4600,6800,7600,7000,5200,5900,5900,6300][step]);
+  updatePlayButton();
+}
+function togglePlay() {
+  if (timer) return stop();
+  if (step===last) go(0);
+  schedule();
+}
+function go(n) {
+  stop();
+  if (n<0 || n>last) return;
+  step=n; example=''; guess=null;
+  if (innerWidth<=820) window.scrollTo(0,0);
+  render();
+}
+function render() {
+  if (freeMode) {
+    s=$('source').value; t=$('target').value; k=Number($('budget').value);
+    $('question').textContent='换一对顶点，试试查询';
+    $('lead').textContent='先比较原始点号。不同点按起点的出邻居找行，按终点的入邻居找列。';
+  } else {
+    [s,t,k]=$example();
+    $('question').innerHTML=story[step][3];
+    $('lead').textContent=story[step][4];
+    $('pair').innerHTML=(step===3?'<strong>七点有向图</strong>':step===0?'<strong>发信人 a　收信人 u</strong>':match(s,t)+'<span class="limit"><i>k</i> = '+k+'</span>');
+    $('legend').textContent=step===1||step===2?'覆盖内剩 0 跳':step===3?'源类与目标类':step===8?'原始点号比较':step===0?'箭头表示转发方向':'7 个顶点 · 7 条边';
+    showProgress();
+  }
+  const answer=query(s,t,k);
+  const path=witness(s,t);
+  const waiting=!freeMode && ((step===0 && guess===null) || step===3);
+  const message = waiting?(step===0?'待判断':'5 行 × 4 列'):answer?'可达':'不可达';
+  $('answer').className='result '+(waiting?'idle':answer?'':'no');
+  $('answer').innerHTML=(waiting?'':icon(answer?'M4 12l5 5L20 6':'M6 6l12 12M18 6 6 18'))+message;
+  $('path').innerHTML=waiting?(step===0?'第一轮结束，还剩一轮':'行看出邻居，列看入邻居') :
+    s===t?'起点就是终点 · 0 跳' : path.length?joinPath(path)+'　'+(path.length-1)+' 跳':'两点之间没有有向路径';
+  graph(path,answer);
+  const content=$('content');
+  content.classList.remove('pop');
+  content.innerHTML=detail(answer);
+  void content.offsetWidth;
+  content.classList.add('pop');
+  for (const button of content.querySelectorAll('[data-guess]')) {
+    button.addEventListener('click',()=>{
+      stop();guess=button.dataset.guess;render();
+      content.querySelector('[data-guess="'+guess+'"]').focus({preventScroll:true});
+    });
+  }
+  for (const button of content.querySelectorAll('[data-pair]')) {
+    button.addEventListener('click',()=>{
+      stop();example=button.dataset.pair;render();
+      content.querySelector('[data-pair="'+example+'"]').focus({preventScroll:true});
+    });
+  }
+}
+function $example() {
+  const [x,y,hops]=story[step];
+  return example ? [example[0],example[1],hops] : [x,y,hops];
+}
+function switchMode(free) {
+  stop();
+  if (free) {
+    $('source').value=s;$('target').value=t;$('budget').value=String(k);
+  }
+  freeMode=free;
+  $('guide').setAttribute('aria-pressed',String(!free));
+  $('free').setAttribute('aria-pressed',String(free));
+  for (const id of ['controls','tips','pair','legend']) $(id).hidden=free;
+  for (const id of ['selection','free-foot']) $(id).hidden=!free;
+  render();
+}
+async function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+    $('status').textContent='';
+  } catch (_) {
+    $('status').textContent='当前浏览器不支持全屏，请用浏览器的全屏菜单。';
+  }
+}
+function init() {
+  for (const id of ['source','target']) {
+    for (const v of vertices) $(id).add(new Option(v,v));
+  }
+  chapters.forEach(([title,start],index)=>{
+    const button=document.createElement('button');
+    const size=(chapters[index+1]?.[1] ?? story.length)-start;
+    button.innerHTML='<span aria-hidden="true">'+'<b></b>'.repeat(size)+'</span>'+title;
+    button.addEventListener('click',()=>go(start));
+    $('rail').appendChild(button);
+  });
+  $('next').addEventListener('click',()=>go(step===last?0:step+1));
+  $('prev').addEventListener('click',()=>go(step-1));
+  $('play').addEventListener('click',togglePlay);
+  $('guide').addEventListener('click',()=>switchMode(false));
+  $('back').addEventListener('click',()=>{switchMode(false);$('guide').focus()});
+  $('free').addEventListener('click',()=>switchMode(true));
+  $('fullscreen').hidden=!document.fullscreenEnabled;
+  $('fullscreen').addEventListener('click',toggleFullscreen);
+  $('selection').addEventListener('change',render);
+  $('swap').addEventListener('click',()=>{
+    $('source').value=t;$('target').value=s;render();
+  });
+  document.addEventListener('visibilitychange',()=>{if (document.hidden) stop()});
+  document.addEventListener('keydown',event=>{
+    if (event.altKey || event.ctrlKey || event.metaKey || event.target.tagName==='SELECT') return;
+    if (event.key.toLowerCase()==='f' && document.fullscreenEnabled) {
+      if (!event.repeat) toggleFullscreen();
+      return;
+    }
+    if (freeMode) return;
+    if (event.key==='ArrowRight') go(step+1);
+    else if (event.key==='ArrowLeft') go(step-1);
+    else if (event.key==='Home') go(0);
+    else if (event.key==='End') go(last);
+    else if (event.code==='Space' && event.target.tagName!=='BUTTON') {
+      if (!event.repeat) togglePlay();
+    } else return;
+    event.preventDefault();
+  });
+  updatePlayButton();
+  if (vertices.includes(url.get('s')) && vertices.includes(url.get('t')) && ['1','2','3'].includes(url.get('k'))) {
+    s=url.get('s');t=url.get('t');k=Number(url.get('k'));switchMode(true);
+  } else {
+    if (step===7 && ['au','bu','av','bv'].includes(url.get('pair'))) example=url.get('pair');
+    if (step===8 && ['aa','ab'].includes(url.get('pair'))) example=url.get('pair');
+    render();
+  }
+}
+init();
+</script>
+</body>
+</html>

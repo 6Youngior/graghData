@@ -1,49 +1,76 @@
-# 固定跳数下的精确可达性查询
+<h1 align="center">BSBI · 有向图上的精确可达查询</h1>
 
-复旦大学《图数据管理与挖掘》课程项目 · 第十三组
+<p align="center">
+  <i>Bidirectional Signature Bit Index</i><br>
+  复旦大学《图数据管理与挖掘》课程项目 · 第十三组
+</p>
 
-**[期末汇报 PDF](docs/final/slides/talk.pdf) · [PowerPoint 放映版](docs/final/slides/talk.pptx) · [期末课程报告 PDF](docs/final/report/report.pdf) · [逐页讲稿](docs/final/slides/notes.md) · [实验复现](code/fixed_k/README.md)**
+<p align="center">
+  <strong><a href="docs/final/visualization/index.html">交互演示</a></strong> ·
+  <a href="docs/final/visualization/bsbi.mp4">演示短片</a> ·
+  <a href="docs/final/slides/talk.pdf">期末汇报 PDF</a> ·
+  <a href="docs/final/slides/talk.pptx">PowerPoint</a> ·
+  <a href="docs/final/report/report.pdf">课程报告</a> ·
+  <a href="code/fixed_k/README.md">实验复现</a>
+</p>
 
-在一张静态、无权的有向图上，从起点 `s` 出发，最多走 `k` 条边，能否到达终点 `t`？当图和跳数上限固定、查询频繁时，可以把重复的判断预先合并。
+BSBI 为静态有向图上的重复查询预先计算可共享的答案。建索引时固定跳数上限 `k`。查询时只需给出两个顶点：**从起点沿箭头走，最多经过 `k` 条边，能到终点吗？**
 
-## 期末项目 · 固定预算双向签名位索引（BSBI）
+[![图中 a 到 u 至少需要三跳，c 到 u 只需两跳。看右表最后一列，两个答案分别为 0 和 1。](docs/final/assets/bsbi-query.svg)](docs/final/visualization/index.html)
 
-期中的 K-Reach 剪枝在查询时减少候选，但有些图上几乎没有可删的候选。BSBI 把工作移到建索引时：**出邻居完全相同的起点共享一行，入邻居完全相同的终点共享一列。**
+**动手试试**　点击上图，在 GitHub 文件页选择 **Download raw file**，双击下载的 HTML。切到「自由查询」，把上限从 2 跳改成 3 跳，观察 `a → u` 的答案如何从 0 变成 1。
 
-例如，两篇论文引用了完全相同的文献。从任一篇出发，走第一步能到达的论文都一样，因此只需为这一组起点计算一次走 1 到 `k` 步的可达结果。查询时按起点组和终点组查表；原始起点和终点相同时，单独判定零跳可达。
+## 为什么可以共享答案？
 
-### 实验结果
+BSBI（固定预算双向签名位索引）分别对起点和终点分组。在上图中，四对顶点 `a → u`、`a → v`、`b → u`、`b → v` 共用右表中的一个蓝色格子。
 
-在三张 SNAP 有向图上分别取 `k = 2、4、6`，共核对 **443,170 条次查询**，BSBI 的判定均与广度优先搜索（BFS）一致。
+- **出邻居相同的起点共享一行。** `a` 和 `b` 的第一步都只能走到 `p`。从第二步起，后续选择完全相同。
+- **入邻居相同的终点共享一列。** 进入 `u` 和 `v` 的最后一步都来自 `q`。能到其中一个，就能走同样多的步数到另一个。
 
-下表固定 `k = 4`。每张图选部署空间最小的可用 BSBI 布局，与同机、同编译器下的期中剪枝方案（Dominance）比较。预热后测量打乱顺序的 30,000 条查询，加速比按批量吞吐计算。
+建表时，BSBI 还会合并答案完全相同的行。例如把上限放宽到三跳，`a` 和 `c` 走一到三步能到达的顶点就完全相同，都是 `p、q、u、v`。查询时，按两端的组号查表即可。
 
-| 数据集 | BSBI 布局 | 期中索引 | 期末索引 | 查询加速比 |
-| --- | --- | ---: | ---: | ---: |
-| Wiki-Vote | Dict | 2.01 MiB | 0.65 MiB | **9.97×** |
-| Gnutella31 | Sparse16 | 22.99 MiB | 15.71 MiB | **1.73×** |
-| Email-EuAll | Dict | 34.74 MiB | 9.67 MiB | **5.40×** |
+表里只存走 **1 到 k 步** 的答案。零跳要单独比较原始顶点：`a → a` 为真，`a → b` 为假，即使它们共享一行。
 
-速度与空间有取舍。例如在 Gnutella31 上，另一种基线 Hybrid16 只需 12.38 MiB，比表中的 Sparse16 更省空间，但后者的查询吞吐是前者的 1.41 倍。改变 `k` 需要重建索引；最坏情况下，索引空间仍可能达到顶点数的平方量级。
+## 快速验证
 
-[完整实验结果](docs/final/results/summary.json) · [原始计时](docs/final/results/runs.jsonl.gz) · [结果校验](docs/final/results/checksums.sha256)
-
-### 快速验证
-
-在 Linux x86-64 上，从仓库根目录编译 [C++17 实现](code/fixed_k/fixed_k.cpp) 并运行自测：
+在 Linux x86-64 上，从仓库根目录编译 [C++17 实现](code/fixed_k/fixed_k.cpp) 并运行自测，无需下载数据集。
 
 ```bash
 g++ -O3 -march=native -std=c++17 code/fixed_k/fixed_k.cpp -o /tmp/bsbi
 /tmp/bsbi selftest
 ```
 
-[复现三张图的实验](code/fixed_k/README.md) · [汇报源码与编译](docs/final/slides/README.md) · [报告源码与编译](docs/final/report/README.md) · [期末材料总览](docs/final/README.md)
+预期输出：
+
+```json
+{"graph_k_instances":16388,"query_instances":2997684,"errors":0}
+```
+
+[复现三张图的实验](code/fixed_k/README.md) · [查看实验脚本](code/fixed_k/run_experiments.py)
+
+## 实验结果
+
+在三张 SNAP 有向图上分别测试 `k = 2、4、6`，共核对 **443,170 次查询**，BSBI 的答案均与广度优先搜索（BFS）一致。
+
+下表固定 `k = 4`，以期中剪枝方案 Dominance 为基线。每张图选部署空间最小的可用 BSBI 布局，在同一 CPU 核心上预热后，测量 30,000 条乱序查询的批量吞吐量。
+
+| 数据集 | BSBI 布局 | 基线索引 | BSBI 索引 | 吞吐倍数 |
+| :--- | :--- | ---: | ---: | ---: |
+| Wiki-Vote | Dict | 2.01 MiB | 0.65 MiB | **9.97×** |
+| Gnutella31 | Sparse16 | 22.99 MiB | 15.71 MiB | **1.73×** |
+| Email-EuAll | Dict | 34.74 MiB | 9.67 MiB | **5.40×** |
+
+BSBI 并不总是最省空间的方案。Gnutella31 上，另一种基线 Hybrid16 只占 12.38 MiB，比 BSBI Sparse16 的 15.71 MiB 更小；后者的查询吞吐量则是前者的 1.41 倍。
+
+**适用范围**　图和跳数上限固定、查询频繁时，建表开销更容易摊薄。图或上限改变后需重建索引，最坏情况下索引空间可能达到二次规模。
+
+[实验数据](docs/final/results/summary.json) · [原始计时](docs/final/results/runs.jsonl.gz) · [SHA-256 校验](docs/final/results/checksums.sha256) · [逐页讲稿](docs/final/slides/notes.md) · [期末材料与源码](docs/final/README.md)
 
 ## 期中归档 · K-Reach 与边界支配剪枝
 
-期中复现了 [K-Reach（PVLDB 2012）](https://doi.org/10.14778/2350229.2350247)，按剩余跳数和方向删除冗余候选。下列演示比较的是 K-Reach 与期中的剪枝方案。
+期中复现了 [K-Reach（PVLDB 2012）](https://vldb.org/pvldb/vol5/p1292_jamescheng_vldb2012.pdf#page=1)，按剩余跳数和方向删除冗余候选。在 [Gnutella31 的一条查询](visualization/README.md)中，剪枝前后都要查 13 次。期末的 BSBI 把这项工作移到建表阶段，查询时不再枚举候选点对。
 
 - **汇报**：[完整版 PDF](docs/第十三组-期中汇报.pdf) · [无附录版 PDF](docs/第十三组-期中汇报-无附录版.pdf) · [讲稿与答辩](docs/十分钟讲稿与答辩.md)
-- **演示**：[交互网页（下载后打开）](visualization/index.html) · [演示视频](visualization/方法对比.mp4) · [对比动画](visualization/查询对比.gif)
-- **研究材料**：[论文精读](docs/paper_review/K-Reach精读.md) · [方法说明](docs/方法说明.md) · [实验报告](docs/实验报告.md) · [文档目录](docs/README.md)
-- **复现**：[期中 Beamer 源码](docs/slides/report.tex) · [复旦主题与排版](docs/模板与排版说明.md) · [期中原版说明与复现命令](https://github.com/6Youngior/graghData/blob/f2a1e7b2eda3150d60269b898784b30de37af834/README.md#复现)
+- **演示**：[交互网页](visualization/index.html) · [演示视频](visualization/方法对比.mp4) · [对比动画](visualization/查询对比.gif)
+- **研究**：[论文精读](docs/paper_review/K-Reach精读.md) · [方法说明](docs/方法说明.md) · [实验报告](docs/实验报告.md) · [文档目录](docs/README.md)
+- **复现**：[Beamer 源码](docs/slides/report.tex) · [复旦主题与排版](docs/模板与排版说明.md) · [期中原版复现命令](https://github.com/6Youngior/graghData/blob/f2a1e7b2eda3150d60269b898784b30de37af834/README.md#复现)

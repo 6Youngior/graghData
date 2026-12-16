@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>谁能及时收到通知？ · BSBI</title>
+<style>body{margin:0;display:grid;place-items:center;background:#08131f;min-height:100vh}canvas{display:block;width:min(100vw,177.7778vh);height:auto}</style>
+<canvas width="1920" height="1080" aria-label="从消息接力到固定跳数可达查询"></canvas>
+<script>
+'use strict';
+const canvas=document.querySelector("canvas");
+const c=canvas.getContext("2d",{alpha:false});
+const W=1920,H=1080,DURATION=58;
+const WHITE='#f3f6fa',GOLD='#ffd38a',AQUA='#6ae3d6',BLUE='#91c4ff',ROSE='#ff8f9e',DUST='#9aafc5',MUTE='#57718a';
+const serif='"Noto Serif CJK SC","Songti SC","SimSun",serif';
+const sans='"Noto Sans CJK SC","Microsoft YaHei",sans-serif';
+const latin='Georgia,"Times New Roman",serif';
+const mono='"Liberation Mono",Consolas,monospace';
+const clamp=x=>Math.max(0,Math.min(1,x));
+const smooth=x=>(x=clamp(x),x*x*(3-2*x));
+const mix=(a,b,q)=>a+(b-a)*q;
+let t;
+const f=(start,len=.45)=>smooth((t-start)/len);
+const during=(start,end,len=.36)=>f(start,len)*(1-f(end-len,len));
+const save=(fn)=>{c.save();fn();c.restore()};
+function fade(v,fn) {if(v>.000001)save(()=>{c.globalAlpha*=v;fn()})}
+function round(x,y,w,h,r,fill,stroke,lw=2) {
+  c.beginPath(); c.roundRect(x,y,w,h,r);
+  if(fill){c.fillStyle=fill;c.fill()}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}
+}
+function disc(x,y,r,fill,stroke,lw=2){
+  c.beginPath(); c.arc(x,y,r,0,2*Math.PI);
+  if(fill){c.fillStyle=fill;c.fill()}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}
+}
+function line(x,y,u,v,color,lw=2){
+  c.beginPath(); c.moveTo(x,y);c.lineTo(u,v);c.strokeStyle=color;c.lineWidth=lw;c.stroke();
+}
+function font(size,family=sans,weight=500,slant='normal') {
+  c.font=slant+' '+weight+' '+size+'px '+family;
+  c.textAlign='center';c.textBaseline='middle'
+}
+function text(value,x,y,size,color=WHITE,family=sans,weight=500,sky='normal') {
+  font(size,family,weight,sky);c.fillStyle=color;c.fillText(value,x,y);
+}
+function ital(value,x,y,size,color=WHITE) { text(value,x,y,size,color,latin,500,'italic') }
+function glow(x,y,r,col,power=.22){
+  const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col+'00');
+  fade(power,()=>{c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)})
+}
+function pulse(x,y,delay,col) {
+  const r=(t-delay)/.87;
+  if(r<0||r>=1)return;
+  fade((1-r)*.85,()=>disc(x,y,54+46*r,null,col,3));
+}
+const stars=Array.from({length:104},(_,i)=>[(Math.sin(987*i)*1e4%1+1)%1*W,(Math.cos(379*i)*1e4%1+1)%1*H,1+(i%4)*.38]);
+function background(){
+  c.fillStyle='#08131f';c.fillRect(0,0,W,H);
+  glow(390+140*Math.cos(t*.23),410+95*Math.sin(t*.15),1030,'#275393',.29);
+  glow(1590+70*Math.cos(t*.37),615+130*Math.sin(t*.17),940,'#086658',.13+.07*Math.cos(t*.19));
+  for(const [x,y,r] of stars)fade(.15+.1*Math.sin(4*r+t+x),()=>disc(x+11*Math.cos(t*.4+x),y+9*Math.sin(t*.3+y),r,BLUE));
+}
+function rich(parts,y,size=48) {
+  font(size,sans,550);
+  const lengths=parts.map(([name])=>c.measureText(name).width);
+  let x=(W-lengths.reduce((a,b)=>a+b,0))/2;
+  parts.forEach(([name,color],i)=>{
+    text(name,x+lengths[i]/2,y,size,color||WHITE,sans,550);x+=lengths[i];
+  });
+}
+function caption(start,end,parts) {
+  const v=during(start,end,.25);
+  fade(v,()=>rich(parts,946+(1-v)*14,48));
+}
+function headline(start,end,title) {
+  const a=during(start,end,.32);
+  fade(a,()=>text(title,960,124+(1-a)*18,64,WHITE,serif,700));
+}
+function msg(x,y,r,col=GOLD) {
+  const w=r*1.29;
+  save(()=>{c.translate(x,y);round(-w,-r,2*w,2*r,r*.22,col);c.beginPath();c.moveTo(-w*.93,-r*.76);c.lineTo(0,r*.19);c.lineTo(w*.93,-r*.76);c.strokeStyle='#14253b';c.lineWidth=r*.15;c.stroke()});
+}
+function intro(){
+  const reveal=1-f(3.62,.72);
+  fade(reveal,()=>{
+    const zoom=1+.028*t+.16*f(3.62,.65);
+    save(()=>{
+      c.translate(960,502);c.scale(zoom,zoom);
+      glow(-155,45,600,BLUE,.12);
+      round(-315,-295,630,590,65,'#132539','#385275',3);
+      round(-300,-280,600,560,55,'#0c1c2d');
+      round(-71,-262,142,22,16,'#08121d');
+      line(-253,-117,253,-117,'#314359',2);
+      text('课程助教',0,-180,40,WHITE,serif,700);
+      text('‹',-237,-186,52,DUST,latin);text('···',235,-180,45,DUST,latin);
+      const arrive=.72+.28*f(-.08,.53);
+      fade(arrive,()=>{
+        const y=-13+42*(1-arrive);
+        disc(-221,y,34,'#34506e');msg(-221,y,16);
+        round(-164,y-46,395,92,17,'#22435c');
+        text('改到 302 教室上课。',39,y-2,36,WHITE,sans,600);
+      });
+      const reply=f(.74,.52);
+      fade(reply,()=>{
+        const y=113+27*(1-reply);
+        round(-85,y-42,321,84,17,'#154d4f');
+        text('谁能通知 u？',76,y,37,AQUA,sans,600);
+      });
+      round(-83,244,166,6,4,'#72879e');
+    });
+  });
+  headline(-.8,4.22,'临时换教室了。');
+  caption(.4,4.25,[['上课前只够转发'],['两轮',GOLD],['，你会先告诉谁？']]);
+}
+const pos={a:[-565,-208],b:[-565,0],c:[-565,208],p:[-190,-62],q:[190,-62],u:[565,-208],v:[565,84]};
+const edges=['ap','bp','cp','cq','pq','qu','qv'];
+function xy(key,p) {
+  const [a,b]=[...key].map(v=>pos[v]);
+  if(key==='cq'){
+    const u=1-p;
+    return [u*u*a[0]+2*u*p*(-31)+p*p*b[0],u*u*a[1]+2*u*p*275+p*p*b[1]];
+  }
+  return [mix(a[0],b[0],p),mix(a[1],b[1],p)];
+}
+function edge(key,col,lw=4,progress=1,dashed=false) {
+  if(progress<=0)return;
+  const offset=key==='cq'?.07:.139;
+  save(()=>{
+    if(dashed)c.setLineDash([13,11]);
+    const limit=mix(offset,1-offset,progress);
+    c.beginPath();
+    for(let i=0;i<=28;i++) {
+      const point=xy(key,mix(offset,limit,i/28));
+      if(!i)c.moveTo(...point);else c.lineTo(...point)
+    }
+    c.lineWidth=lw;c.strokeStyle=col;c.stroke(); c.setLineDash([]);
+    const [u,v]=xy(key,limit),[x,y]=xy(key,limit-.015);
+    c.translate(u,v);c.rotate(Math.atan2(v-y,u-x));
+    c.beginPath();c.moveTo(5,0);c.lineTo(-19,-11);c.lineTo(-15,0);c.lineTo(-19,11);c.closePath();c.fillStyle=col;c.fill();
+  })
+}
+function node(v,color,arrive=-20,label=''){
+  const [x,y]=pos[v];
+  const hot=color!==MUTE;
+  if(hot) glow(x,y,113+5*Math.sin(t*4),color,.17);
+  disc(x,y,48,hot?'#162e45':'#112339',color,hot?4:3);
+  if(hot) pulse(x,y,arrive,color);
+  ital(v,x,y-3,60,hot?color:DUST);
+  if(label) text(label,x,y+86,30,color,sans,600);
+}
+function travel(key,start,end,col=GOLD) {
+  const p=f(start,end-start);
+  if(p<=0)return;
+  edge(key,col,7,p);
+  if(p<1){
+    const [x,y]=xy(key,p);
+    glow(x,y,80,col,.38);msg(x,y,17,col);
+  }
+}
+function markGroup(x,y,w,h,col,fill,alpha=1){
+  fade(alpha,()=>save(()=>{
+    c.setLineDash([10,8]);round(x,y,w,h,46,fill,col,2.1)
+  }))
+}
+function check(x,y,pass,r=20) {
+  const color=pass?AQUA:ROSE;
+  disc(x,y,r+8,color+'24',color,1.5);
+  if(pass){line(x-r*.58,y,x-r*.12,y+r*.45,color,4.8);line(x-r*.12,y+r*.45,x+r*.63,y-r*.4,color,4.8)}
+  else{line(x-r*.42,y-r*.42,x+r*.42,y+r*.42,color,4.8);line(x-r*.42,y+r*.42,x+r*.42,y-r*.42,color,4.8)}
+}
+function graph(){
+  const phase=f(3.61,.91), split=f(14.62,.83), collapse=f(51.65,.69);
+  const mid=f(20.4,.72)*(1-f(29.32,.76));
+  const scale=(1.14-.42*split+.2*mid-.039*f(29.4,.65))*(1+.46*(1-phase))*(1+.2*collapse);
+  const x=960-409*split+409*mid-31*f(29.4,.65), y=484+12*split;
+  fade(phase*(1-collapse),()=>save(()=>{
+    c.translate(x,y);c.scale(scale,scale);
+    const state={}, arrival={}, labels={};
+    for(const v in pos)state[v]=MUTE;
+    const activate=(v,at,col)=>{if(t>=at){state[v]=col;arrival[v]=at}};
+    const one=1-f(9.29,.44), two=f(9.3,.47)*(1-f(20.33,.52));
+    const cover=during(14.95,20.82,.44);
+    const group=f(24.3,.57)*(1-f(46.16,.37));
+    const end=f(46.3,.42);
+    if(cover>0) {
+      markGroup(-276,-163,552,200,BLUE,'#79aafd0c',cover);
+      fade(cover,()=>text('顶点覆盖  { p, q }',0,-217,38,BLUE,sans,500))
+    }
+    if(group>0 || end>0){
+      markGroup(-650,-285,170,363,BLUE,'#77aaff0c',group+end);
+      markGroup(480,-285,170,452,AQUA,'#66cfc50c',group*f(26.35,.46));
+    }
+    for(const e of edges)edge(e,'#475f78');
+    if(t<9.55){
+      activate('a',3.93,BLUE);activate('u',4.1,WHITE);
+      activate('p',5.95,GOLD);activate('q',7.1,GOLD);
+      labels.a='先通知';labels.u='目标';
+      fade(one,()=>{
+        travel('ap',4.97,5.95);travel('pq',6.15,7.1);
+        fade(f(7.16,.38),()=>{edge('qu',ROSE,5,1,true);text('来不及',375,-186,32,ROSE,sans,600)});
+        fade(f(5.95),()=>text('第 1 轮',-190,31,34,GOLD));
+        fade(f(7.1),()=>text('第 2 轮',190,31,34,GOLD));
+      });
+    } else if (t<20.75){
+      activate('c',9.5,BLUE);activate('u',9.5,WHITE);
+      activate('p',10.98,BLUE);activate('q',10.98,GOLD);
+      activate('u',12.46,AQUA);activate('v',12.46,AQUA);
+      fade(two,()=>{
+        if(t<14.86){labels.c='先通知';labels.u='目标'}
+        const probe=f(15.45,.55)*(1-f(17.76,.43));
+        fade(1-cover*.72,()=>travel('cp',9.95,10.98,BLUE));
+        fade(probe,()=>{edge('cp',ROSE,7);edge('pq',ROSE,6,1,true)});
+        fade(1-.63*probe,()=>travel('cq',9.95,10.98,AQUA));
+        travel('qu',11.43,12.46,AQUA);
+        fade(1-cover*.74,()=>travel('qv',11.43,12.46,AQUA));
+        fade(f(12.45),()=>check(660,-207,true,21));
+        fade(f(11.02)*(1-cover),()=>text('第 1 轮',190,37,34,GOLD));
+        fade(f(12.5)*(1-cover),()=>text('第 2 轮',565,181,34,AQUA));
+      });
+    } else if(t<24.4) {
+      const pairs=['au','cv','bu','av','cu','bv'];
+      const i=Math.max(0,Math.min(5,Math.floor((t-20.75)/.59)));
+      const [source,target]=pairs[i];
+      activate(source,20.75+i*.59,BLUE);activate(target,20.75+i*.59,AQUA);
+      for(const v in pos)if(v!==source && v!==target && 'abcuv'.includes(v))state[v]=MUTE;
+      fade(f(20.9,.2),()=>text(source+'   →   '+target+'   ?',0,-210,63,GOLD,latin,500,'italic'));
+    } else if(t<29.85) {
+      activate('a',24.55,BLUE);activate('b',24.7,BLUE);
+      activate('p',25.15,BLUE);
+      edge('ap',BLUE,6,f(24.62));edge('bp',BLUE,6,f(24.72));
+      fade(f(24.91),()=>text('同一行',-565,113,33,BLUE,sans,650));
+      activate('q',26.5,AQUA);activate('u',26.98,AQUA);activate('v',27.12,AQUA);
+      edge('qu',AQUA,6,f(26.62));edge('qv',AQUA,6,f(26.74));
+      fade(f(26.9),()=>text('同一列',565,214,33,AQUA,sans,650));
+    } else if(t<46.4) {
+      const lookup=t>41.7;
+      const pair=lookup?['au','bu','av','bv'][Math.min(3,Math.floor(t-41.7))]:'au';
+      const [source,target]=pair;
+      state[source]=BLUE;state[target]=t<38.72?WHITE:AQUA;
+      state.p=t>30.8?GOLD:MUTE;state.q=t>34.56?GOLD:MUTE;
+      if(!lookup){travel('qv',37.88,38.72,AQUA);activate('v',38.72,AQUA)}
+      const start=lookup?41.7+Math.min(3,Math.floor(t-41.7)):30;
+      travel(source+'p',start,start+(lookup ? .17:.8));
+      travel('pq',lookup?start+.19:33.73,lookup?start+.37:34.56);
+      travel('q'+target,lookup?start+.4:37.88,lookup?start+.62:38.72,AQUA);
+      fade(during(34.65,37.87,.31),()=>{
+        edge('cq',BLUE,5,1);
+        edge('qu',BLUE,5,1);state.c=BLUE;state.u=BLUE;
+      });
+      fade(f(30),()=>{
+        text(lookup?source+'    →    '+target:'从 a 出发',0,-206,48,BLUE,lookup?latin:sans,600,lookup?'italic':'normal');
+      });
+    } else {
+      state.a=GOLD;state.b=BLUE;
+      fade(f(46.68),()=>{text('原始编号',-565,114,32,BLUE);pulse(...pos.a,47,GOLD)});
+    }
+    for(const v in pos)node(v,state[v],arrival[v],labels[v]);
+  }));
+}
+function probes(){
+  fade(during(14.79,20.74,.48),()=>{
+    text('还剩 0 跳',1420,291,48,WHITE,serif,700);
+    line(1138,355,1702,355,'#3d5669');
+    for(const [i,left] of ['p','q'].entries()){
+      const start=15.47+2.18*i;
+      const a=f(start,.45),y=446+139*i;
+      fade(a,()=>{
+        const col=i?AQUA:ROSE;
+        round(1138,y-52,564,105,17,col+'10',col+'60');
+        text('('+left+', q)',1241,y-3,52,col,latin,500,'italic');
+        text('距离 '+(1-i),1465,y,37,WHITE);
+        fade(f(start+.45,.29),()=>check(1630,y,!!i));
+      })
+    }
+    fade(f(18.1),()=>text('q 到自身，不用走',1420,721,35,AQUA));
+  });
+}
+// One table for each bound. Bit order here follows the report figure; columns
+// without any positive walk into them are omitted and explicitly labelled.
+const heads=['p','q','{u,v}'], rows=['{a,b}','c','p','q','{u,v}'];
+const levels=[[1,2,3],[1,1,2],[0,1,2],[0,0,1],[0,0,0]];
+const revealAt=[0,30.83,34.57,38.75];
+function table(){
+  const v=during(29.45,46.61,.48);
+  if(v===0)return;
+  const x0=1270,dx=194,y0=340,dy=82;
+  const lookup=during(41.05,46.6,.4);
+  fade(v,()=>save(()=>{
+    c.translate(70*(1-v),0);
+    const roundNo=t<33.67?1:t<37.76?2:3;
+    text('正长度答案表      '+(roundNo===1?'1 跳':'1 至 '+roundNo+' 跳'),1434,209,34,WHITE,sans,650);
+    for(let i=0;i<rows.length;i++){
+      const y=y0+dy*i;
+      text(rows[i],x0-163,y,36,i===0?BLUE:DUST,mono,600);
+      for(let j=0;j<heads.length;j++){
+        const x=x0+dx*j,degree=levels[i][j],start=revealAt[degree]+(i===0 ? 0 : .04*i)+j*.025;
+        if(i===0)text(heads[j],x,y0-70,35,j===2?AQUA:DUST,mono,600);
+        const on=degree ? f(start,.36) : 0;
+        const selected=i===0 && j===2;
+        const ring=selected ? lookup : 0;
+        const lit=i===0 ? GOLD : AQUA;
+        const pulseOn=degree ? during(start,start+.8,.28) : 0;
+        round(x-90,y-35,180,70,12,'#15283e',i===0?'#3a5e83':'#263f57');
+        fade(on,()=>round(x-90,y-35,180,70,12,lit+'24',lit+'80'));
+        fade(pulseOn,()=>round(x-90,y-35,180,70,12,lit+'35',lit,3));
+        fade(ring,()=>{glow(x,y,135,GOLD,.25);round(x-90,y-35,180,70,12,GOLD)});
+        text(on>.35?'1':'0',x,y,40+6*pulseOn,ring>.46?'#102032':on>.35?lit:'#8096aa',mono,600);
+      }
+    }
+    const color='#92adc5';
+    text('省略全为 0 的列 {a,b,c}',1381,761,28,color,sans);
+    fade(lookup,()=>{
+      line(1183,382,1548,382,GOLD,2.8);
+      const pulse=.65+.35*Math.cos(t*5);
+      fade(pulse,()=>round(1559,297,198,86,15,null,GOLD,3));
+    });
+  }));
+}
+function diagonal(){
+  fade(during(46.15,52.27,.4),()=>{
+    text('两个问题对应同一个 0',1375,283,40,WHITE,serif,700);
+    line(1054,348,1698,348,'#496076');
+    for(const [idx,who] of ['a','b'].entries()) {
+      const val=f(46.85+idx*2.05,.48),y=466+idx*156;
+      fade(val,()=>{
+        const color=idx?ROSE:AQUA;
+        text('a  →  '+who,1162,y-7,55,WHITE,latin,500,'italic');
+        text(idx?'没有路径':'零跳即达',1431,y,39,color,sans,600);
+        check(1626,y,!idx,24)
+      });
+    }
+    fade(f(49.8),()=>text('先比较原始点号',1375,768,36,GOLD));
+  });
+}
+function ending(){
+  const q=f(51.75,.73);
+  fade(q,()=>{
+    glow(960,479,820,'#336088',.16);
+    const word='从反复枚举，到直接查表';
+    const size=80,stepSize=86;
+    [...word].forEach((ch,i)=>{
+      const a=f(52.1+.055*i,.5);
+      fade(a,()=>text(ch,960+(i-(word.length-1)/2)*stepSize,385+21*(1-a),size,i>5?GOLD:WHITE,serif,700));
+    });
+    const width=572*f(52.35,1.12);
+    line(960-width,512,960+width,512,'#60839a',2);
+    fade(f(52.82,.65),()=>{
+      text('BSBI    /    固定预算双向签名位索引',960,618,43,BLUE,sans,600);
+      text('Bidirectional Signature Bit Index',960,705,46,DUST,latin,500,'italic');
+    });
+    fade(f(53.7,.58),()=>rich([['固定跳数上限，先建表。'],['同点直接可达',AQUA],['，不同点再读表。']],910,41));
+  });
+}
+function labels(){
+  headline(4.12,9.62,'先告诉 a，来得及吗？');
+  caption(4.1,7.1,[['箭头表示转发方向。'],['传一次，算一跳。',BLUE]]);
+  caption(7.1,9.71,[['两轮只到 q。'],['还差一跳。',ROSE]]);
+  headline(9.55,14.78,'如果先告诉 c 呢？');
+  caption(9.63,12.32,[['第一轮，c 同时通知 '],['p 和 q',BLUE],['。']]);
+  caption(12.32,14.81,[['第二轮，q 转给 u。'],['刚好赶上。',AQUA]]);
+  headline(14.7,20.91,'K-Reach 怎么判断这两跳？');
+  caption(14.78,17.66,[['进入和离开各占一跳。'],['从 p 到 q 还差一跳。',ROSE]]);
+  caption(17.66,20.95,[['改试 q，'],['入口和出口重合',AQUA],['，中间不用走。']]);
+  headline(20.83,24.47,'每次换人，都得再试一遍吗？');
+  caption(20.88,24.48,[['如果要反复问，能不能把答案'],['提前算好',GOLD],['？']]);
+  headline(24.36,29.77,'BSBI 把起点和终点分开看');
+  caption(24.39,27.03,[['a 和 b 都只能先到 p，'],['共用一行',BLUE],['。']]);
+  caption(27.03,29.82,[['u 和 v 都只能由 q 通知，'],['共用一列',AQUA],['。']]);
+  headline(29.62,33.65,'第一轮，先记下能直接到达的人');
+  caption(29.77,33.73,[['从 a 只能直达 p，第一行是 '],['1 0 0',GOLD],['。']]);
+  headline(33.55,37.82,'第二轮，把邻居上一轮的答案并进来');
+  caption(33.65,37.82,[['a 能到 p 和 q，记为 '],['1 1 0',GOLD],['。此时 c 已能到 u。']]);
+  headline(37.7,41.69,'第三轮，消息传到了 u 和 v');
+  caption(37.78,41.64,[['a 和 c 的第一步不同，三跳内却都能到这三类：'],['1 1 1',GOLD],['。']]);
+  headline(41.54,46.54,'四个问题，查的是同一格');
+  caption(41.57,46.5,[['起点选行',BLUE],['，'],['终点选列',AQUA],['。交点为 1，三跳内能到。']]);
+  headline(46.43,52.11,'a 自己知道了，b 也一定知道吗？');
+  caption(46.41,49.12,[['a 早就知道了，'],['不用转发',AQUA],['。']]);
+  caption(49.12,52.18,[['若把零跳写进共享格，就会误以为 '],['a 能到 b',ROSE],['。']]);
+}
+function render(time){
+  t=time;
+  c.lineWidth=1;c.lineJoin='round';c.lineCap='round';c.globalAlpha=1;
+  background();
+  if(t<4.68)intro();
+  if(t>3.6 && t<52.43){graph();probes();table();diagonal();labels()}
+  if(t>=51.65)ending();
+}
+window.render=render;
+window.still=(timestamp)=>{render(timestamp);return canvas.toDataURL('image/jpeg',.965).split(',')[1]};
+if(location.search.indexOf('export')<0){
+  let start=performance.now(), paused=false, current=0;
+  function tick(now){if(!paused){current=(now-start)/1000;render(Math.min(current,DURATION));}requestAnimationFrame(tick)}
+  const toggle=()=>{
+    if(current>=DURATION){start=performance.now();current=0;paused=false;return}
+    paused=!paused;if(!paused)start=performance.now()-current*1000
+  };
+  addEventListener('click',toggle);addEventListener('keydown',e=>{if(e.code==='Space'){toggle();e.preventDefault()}});
+  requestAnimationFrame(tick);
+} else render(0);
+</script>
+</html>

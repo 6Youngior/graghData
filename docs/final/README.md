@@ -1,20 +1,41 @@
-# 期末项目 · 固定跳数的精确可达查询
+# BSBI · 固定预算双向签名位索引
 
-《图数据管理与挖掘》课程项目，第十三组。
+[项目首页](../../README.md) · [期末汇报 PDF](slides/talk.pdf) · [PowerPoint](slides/talk.pptx) · [逐页讲稿](slides/notes.md) · [课程报告 PDF](report/report.pdf)
 
-在静态、无权的有向图上，给定固定的跳数上限 \(k\)，判断从起点到终点能否在 \(k\) 跳内到达。期中方法在查询时剪掉冗余候选；期末的 **固定预算双向签名位索引（BSBI）** 改变了查找方式：起点按出邻居等价分组，终点按入邻居等价分组，预先计算每对组的正长度可达关系。在线查询不再枚举边界候选。同一个原始点的零跳查询单独处理，不借代表点替代。
+## 从候选枚举到查表
 
-## 从这里开始
+临时换教室，离上课只来得及转发两轮。先告诉 `a` 还是 `c`，才能让 `u` 在上课前收到通知？每一轮，已知情的同学都沿箭头把消息传给自己能直接联系的人。
 
-- [期末汇报](slides/)：复旦 Beamer 源码、汇报 PDF 和 PowerPoint 放映版。
-- [课程报告](report/)：方法、正确性、对照实验和适用范围，含 PDF 与 LaTeX 源码。
-- [实验复现](../../code/fixed_k/README.md)：C++ 实现、测试和复跑命令。
-- [冻结结果](results/summary.json) · [原始计时](results/runs.jsonl.gz) · [SHA-256 校验](results/checksums.sha256)。
+[![七点有向图上的 BSBI 查询演示](visualization/preview.png)](visualization/index.html)
 
-## 结果怎么读
+[交互演示](visualization/index.html) · [演示短片](visualization/bsbi.mp4) · [使用说明](visualization/README.md)
 
-固定 \(k=4\)，对每张图先按部署字节最少选 BSBI 布局，不用测试时延选型。对照同机同编译器下的期中剪枝实现，在打乱顺序的 30,000 条热态查询中，Wiki-Vote、Gnutella31 和 Email-EuAll 分别快约 **9.97×、1.73×、5.40×**。这些是批吞吐折算，不是冷启动或单个线上请求的延迟。
+在 GitHub 的演示文件页选择 **Download raw file**，双击下载的 HTML 即可离线使用。切到「自由查询」，试试下面三组对照。
 
-速度与空间不是同一个目标。Gnutella31 上，旧 Hybrid16 比主选的 BSBI Sparse16 更省空间；改用 BSBI Inline，则用 **16.85 MiB** 达到与旧全稠密表（**156.52 MiB**）接近的速度。这两个 BSBI 布局是不同的取舍，不是同一个配置同时取得两种优势。条带构建限制工作位集，不保证所有图的索引输出都能低于二次空间。
+- **固定终点，改变起点。** 两跳内，`a` 到不了 `u`，而 `c` 可以经过 `q` 到达 `u`。对照可达表，看看答案存在哪里。
+- **固定点对，改变上限。** `a → p → q → u` 需要三跳。把上限改为 3 后，`a` 和 `c` 的正长度可达集合相同，可以共享整行。
+- **检查零跳。** `a` 和 `b` 的出邻居相同，但 `a → a` 和 `a → b` 的答案不同。零跳必须比较原始顶点，不能比较组号。
 
-[返回仓库与期中材料](../../README.md)。
+## 如何读实验结果
+
+三张 SNAP 图分别取 `k = 2、4、6`。每张图、每个上限均先按部署数组字节数选择最小的可用 BSBI 布局，不按查询时间选型。
+
+固定 `k = 4`，在同一 CPU 核心与编译环境下，每张图预热后测量 30,000 条乱序查询。相对期中剪枝方案 Dominance，Wiki-Vote、Gnutella31 和 Email-EuAll 的吞吐量分别为基线的 **9.97、1.73、5.40 倍**。这些是批量结果，不能等同于线上单次请求的延迟。
+
+**Gnutella31 上的取舍**　表中四个布局里，Hybrid16 最省空间。由 Sparse16 改为 Inline，部署索引只增加约 1.14 MiB，批量吞吐量就与 K-Dense 接近。
+
+| 布局 | 部署索引 | 批量计时折算（ns/查询） |
+| :--- | ---: | ---: |
+| K-Reach · Hybrid16 | 12.38 MiB | 150.61 |
+| BSBI · Sparse16 | 15.71 MiB | 107.11 |
+| BSBI · Inline | 16.85 MiB | 29.61 |
+| K-Reach · Dense | 156.52 MiB | 30.68 |
+
+## 实现与复现
+
+- **算法**：[C++17 实现](../../code/fixed_k/fixed_k.cpp) · [编译、自测与复跑](../../code/fixed_k/README.md) · [实验驱动](../../code/fixed_k/run_experiments.py)
+- **数据**：[实验汇总](results/summary.json) · [原始计时](results/runs.jsonl.gz) · [SHA-256 校验](results/checksums.sha256)
+- **汇报**：[Beamer 源码](slides/talk.tex) · [编译与导出](slides/README.md)
+- **报告**：[LaTeX 源码](report/report.tex) · [编译说明](report/README.md)
+
+[全部文档与期中归档](../README.md)
