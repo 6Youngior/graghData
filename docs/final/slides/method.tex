@@ -1,0 +1,75 @@
+\section{端点分组}
+
+\begin{frame}{起点看出邻居，终点看入邻居}
+\begin{columns}[c,onlytextwidth]
+\column{.49\textwidth}\centering
+\resizebox{\linewidth}{!}{\CycleGraph{1}}
+\par\vspace{3mm}
+\smalltext
+$c$ 作起点时和 $s$ 共用一行。\\
+$c$ 作终点时和 $t$ 共用一列。
+\column{.475\textwidth}
+\lead{源签名 $\sigma$}
+出邻居集合完全相同的点归为一类。
+\par\vspace{1.8mm}
+{\centering$\color{Teal}N^+(s)=N^+(c)=\{a\}$\par}\vspace{4.2mm}
+\lead{目标签名 $\tau$}
+入邻居集合完全相同的点归为一类。
+\par\vspace{1.8mm}
+{\centering$\color{FBlue}N^-(t)=N^-(c)=\{b\}$\par}
+\end{columns}
+\demo{为什么可以共用？}
+至少走一步时，换起点只影响首边，换终点只影响末边。同类替换保留这些边，反向也成立，长度不变。
+\end{frame}
+
+\begin{frame}{同一格里的两次查询，答案为什么不同？}
+\begin{columns}[c,onlytextwidth]
+\column{.47\textwidth}\centering
+\resizebox{\linewidth}{!}{\CycleGraph{2}}
+\par\vspace{2.5mm}
+$\sigma(s)=\sigma(c)$，$\tau(t)=\tau(c)$
+\column{.49\textwidth}
+\lead{设上限为两跳}
+{\smalltext\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+查询 & 最短距离 & 答案\\\midrule
+$c\to c$ & $0$ & \T{可达}\\
+$s\to t$ & $3$ & 不可达\\\bottomrule
+\end{tabular*}}
+\par\vspace{2mm}
+若共享零步答案，就会误判 $s\to t$。
+\end{columns}
+\par\vspace{3mm}
+先比较原顶点。表 $D_k$ 只记录能否走 $1$ 到 $k$ 步。
+\[
+ Q_k(s,t)=[s=t]\ \lor\ D_k[\sigma(s),\tau(t)]
+\]
+\centering\smalltext
+$c\to a\to b\to c$ 恰好三步，所以共享格在 $k=2$ 时为 \bzero，$k=3$ 时为 \bone。
+\end{frame}
+
+\begin{frame}{多允许一步，就合并邻居的可达集合}
+记 $A[i]$ 为源类 $i$ 一步可达的目标类位向量，$u_i$ 为该类的一个代表点。
+\[
+ D_1[i]=A[i],\qquad
+ D_{r+1}[i]=D_r[i]\,\lor\!
+  \bigvee_{v\in N^+(u_i)}D_r[\sigma(v)].
+\]
+\begin{columns}[c,onlytextwidth]
+\column{.437\textwidth}\centering
+\resizebox{\linewidth}{!}{\CycleGraph{0}}
+\column{.525\textwidth}
+\lead{从 $\{s,c\}$ 出发}
+{\smalltext\setlength{\tabcolsep}{3.2pt}\renewcommand{\arraystretch}{1.23}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cccc@{}}
+\toprule
+至多走 & $\{a\}$ & $\{b\}$ & $\{c,t\}$\\\midrule
+一步 & \bone & \bzero & \bzero\\
+两步 & \bone & \bone & \bzero\\
+三步 & \bone & \bone & \bone\\\bottomrule
+\end{tabular*}}
+\end{columns}
+\par\vspace{3mm}\smalltext
+\textbf{归纳：}新增路线去掉首边，至多剩 $r$ 步。给邻居的路线补上首边，至多走 $r+1$ 步。
+\end{frame}

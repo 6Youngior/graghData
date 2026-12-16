@@ -1,0 +1,551 @@
+% !TeX program = xelatex
+% 图数据管理与挖掘 / 第十三组。正文与排版实现见本文件，统计量由 build.py 生成。
+\documentclass[a4paper,UTF8,zihao=-4,fontset=none]{ctexart}
+\usepackage[top=26mm,bottom=25mm,left=26mm,right=26mm,headheight=16pt,headsep=8mm,footskip=13mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,multirow,fancyhdr,graphicx,tikz,caption}
+\usetikzlibrary{arrows.meta,positioning,matrix,calc}
+\usepackage[unicode,hidelinks]{hyperref}
+\usepackage{bookmark}
+\IfFontExistsTF{Liberation Serif}{\setmainfont{Liberation Serif}}{\setmainfont{Latin Modern Roman}}
+\IfFontExistsTF{Liberation Sans}{\setsansfont{Liberation Sans}}{\setsansfont{Latin Modern Sans}}
+\IfFontExistsTF{Noto Serif CJK SC}{
+  \setCJKmainfont{Noto Serif CJK SC}[ItalicFont=Noto Serif CJK SC]
+  \setCJKsansfont{Noto Sans CJK SC}
+  \setCJKmonofont{Noto Sans CJK SC}
+}{
+  \setCJKmainfont{FandolSong-Regular}[BoldFont=FandolSong-Bold,ItalicFont=FandolKai-Regular]
+  \setCJKsansfont{FandolHei-Regular}[BoldFont=FandolHei-Bold]
+  \setCJKmonofont{FandolFang-Regular}
+}
+\newcommand{\course}{图数据管理与挖掘}
+\newcommand{\groupname}{第十三组}
+\newcommand{\doctitle}{固定预算双向签名位索引}
+\newcommand{\shorttitle}{固定预算双向签名位索引}
+\hypersetup{pdftitle={\doctitle：有向图上的精确 K-hop 可达性查询},pdfauthor={\groupname},
+ pdfsubject={复旦大学《\course》期末课程报告},pdfkeywords={K-Reach, BSBI, bounded reachability, bit index}}
+\definecolor{fdu}{HTML}{0E446F}
+\definecolor{mark}{HTML}{08756D}
+\definecolor{ink}{HTML}{162332}
+\definecolor{muted}{HTML}{43576B}
+\definecolor{pale}{HTML}{E8F0F7}
+\definecolor{line}{HTML}{9FB1BD}
+\definecolor{sepia}{HTML}{8E490B}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{2.5pt plus .3pt}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\arraystretch}{1.25}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\tabcolsep}{5pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+\ctexset{
+  section={format=\raggedright\sffamily\bfseries\color{fdu}\zihao{3},
+   beforeskip=2pt,afterskip=11pt,aftername=\hspace{.7em}},
+  subsection={format=\raggedright\sffamily\bfseries\color{ink}\zihao{4},
+   beforeskip=11pt,afterskip=5pt,aftername=\hspace{.55em}}
+}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}复旦大学\enspace\textbar\enspace\course}
+\fancyhead[R]{\small\color{muted}\nouppercase{\rightmark}}
+\fancyfoot[C]{\small\thepage}
+\captionsetup{hypcap=false,font=small,labelfont={bf,color=fdu},labelsep=quad,skip=5pt}
+\captionsetup[table]{position=top}
+\captionsetup[figure]{position=bottom}
+\newcommand{\lead}[1]{\textbf{#1}\hspace{.45em}}
+\newcommand{\emphnum}[1]{\textcolor{fdu}{\bfseries #1}}
+\newcommand{\smallnote}[1]{\par\smallskip\noindent{\zihao{5}\color{muted}#1\par}}
+\newcommand{\barsep}{\par\noindent\textcolor{line}{\rule{\linewidth}{.45pt}}\par}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\sigs}{\sigma}
+\newcommand{\sigt}{\tau}
+\newcommand{\Ds}[2]{D_{#1}[#2]}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\outn}{N^{+}}
+\newcommand{\inn}{N^{-}}
+\newcommand{\Bsbi}{\textsc{bsbi}}
+\newcommand{\resetmathspacing}{\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}%
+ \setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}}
+\newcommand{\pg}{\clearpage\resetmathspacing}
+\raggedbottom
+\input{measurements.tex}
+\begin{document}
+\color{ink}
+\pdfbookmark[0]{封面}{title}
+\begin{titlepage}
+  \centering\color{black}
+  \vspace*{12mm}
+  \IfFileExists{fudan-name.pdf}{\includegraphics[width=.50\linewidth]{fudan-name.pdf}}%
+     {{\zihao{0}\bfseries 复\quad 旦\quad 大\quad 学}}\par
+  \vspace{17mm}
+  {\zihao{1}\bfseries\course\par}
+  \vspace{1mm}
+  {\zihao{3}期末课程报告\par}
+  \vspace{11mm}
+  \rule{.86\linewidth}{1.1pt}\par
+  \vspace{9mm}
+  {\zihao{2}\bfseries\doctitle\par}
+  \vspace{1.8mm}
+  {\zihao{3}有向图上的精确 K-hop 可达性查询\par}
+  \vspace{6mm}
+  {\large\itshape Bidirectional Signature Bit Index for Exact\\[1mm]
+    Fixed-Budget Reachability in Directed Graphs\par}
+  \vfill
+  {\zihao{3}\bfseries\groupname\par}
+  \vspace{2mm}
+  {\zihao{4}二〇二六年十二月\par}
+  \vspace{11mm}
+
+\end{titlepage}
+
+\resetmathspacing
+\section{问题与动机}
+\noindent\begin{minipage}{\linewidth}
+\small
+\lead{摘要}在静态有向图上反复回答“从 $s$ 到 $t$ 至多走 $k$ 条边能否到达”时，
+期中的边界剪枝只在候选之间存在包含关系时有效。我们改为保存固定 $k$ 的正长度可达关系：按出邻居给起点分组，按入邻居给终点分组，在两类端点之间计算并共享布尔答案。查询时只需按两端编号查表，不再枚举边界点对。在三张 SNAP 图上，$k=4$ 时，相对采用相同编译环境的期中剪枝方案，打乱后的三万条查询加速 $1.73$ 至 $9.97$ 倍，索引缩小 31.6\% 至 72.2\%。
+最坏情况下仍需二次空间，适合在固定预算下反复查询静态图。
+
+\smallskip
+\noindent\textbf{关键词}\quad 有向图；跳数受限可达性；等价类；位并行；索引压缩
+\end{minipage}
+\barsep
+\subsection{任务定义}
+在引用网络中，一篇论文能否沿至多四次引用追溯到另一篇论文？设静态无权
+有向图 $G=(V,E)$，$n=|V|$，$m=|E|$，$d(s,t)$ 为最短有向路径长度，
+不可达时取 $+\infty$。建索引前给定整数 $k\geq 0$，每条查询只给出 $s,t\in V$，要求精确返回
+\begin{equation}\label{eq:query}
+ Q_k(s,t)=\one\{d(s,t)\le k\}.
+\end{equation}
+同一顶点允许零跳。查询不返回路径或最短距离；改变 $k$ 要另建索引。
+直接做截断广度优先搜索（BFS）不用保存点对答案，但一次搜索最坏仍需
+$O(n+m)$ 时间。反过来，Email-EuAll 有 265\,214 个点，全点对每对只记一位也需约
+8.19\,GiB（$n^2/8$ 字节，未计行对齐）。
+
+\subsection{从期中结果提出新问题}
+期中在 K-Reach\,\cite{kreach} 的核心索引上加入支配剪枝，删除在剩余跳数内
+不增加可达范围的候选。保持每行稀疏表或位图混合编码（Hybrid）不变，效果有明显的图间差异。
+\begin{center}
+\captionof{table}{期中归档结果：$k=4$，同一 Hybrid 编码下增加剪枝}
+\label{tab:mid}
+\small\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule 图 & 核心查找次数降幅 & 原始（$\mu$s）& 剪枝后（$\mu$s）& 配对加速比\\\midrule
+Wiki-Vote & 24.1\% & 0.2457 & 0.1913 & $1.28\times$\\
+Gnutella31 & 0.1\% & 0.3567 & 0.3613 & $0.99\times$\\
+Email-EuAll & 3.1\% & 0.2507 & 0.2472 & $1.01\times$\\
+\bottomrule\end{tabular*}
+\smallnote{来源：\href{https://github.com/6Youngior/graghData/tree/f2a1e7b2eda3150d60269b898784b30de37af834/docs}{期中《实验报告》（f2a1e7b）}。Numba 每批取九次中位数，再取六批均值；加速比取批内比值的几何平均，不与后文 C++ 时间相除。}
+\end{center}
+当候选几乎不可再剪时，不同起点仍可能给出相同的一整行答案。\textbf{把相同答案只存一次，能否同时减少查询时间与常驻索引大小？}
+
+\pg
+\section{从核心点对到答案矩阵}
+\subsection{K-Reach 在查询时还要做什么}
+顶点覆盖 $S$ 至少包含每条边的一个端点。若 $s\notin S$，第一跳必进入 $S$；
+若 $t\notin S$，最后一跳必从 $S$ 出发。对 $s\ne t$，设
+\[
+ X_s=\begin{cases}\{s\},&s\in S,\\ \outn(s),&s\notin S,\end{cases}\qquad
+ Y_t=\begin{cases}\{t\},&t\in S,\\ \inn(t),&t\notin S.\end{cases}
+\]
+其中 $\outn,\inn$ 分别为出邻居集和入邻居集。令剩余预算
+$\ell=k-\one\{s\notin S\}-\one\{t\notin S\}$，则原文的四种情形可写成
+\begin{equation}\label{eq:kr}
+ Q_k(s,t)=\bigvee_{x\in X_s}\ \bigvee_{y\in Y_t}\one\{d(x,y)\le \ell\}.
+\end{equation}
+空集上析取为假，负预算必为假。式~\eqref{eq:kr} 只需辨别 $k,k-1,k-2$ 三个阈值，
+核心点对可用两位编码。两端均在覆盖外时，直接枚举至多访问 $|X_s|\,|Y_t|$ 个组合；
+提前命中或有序表求交都可能减少实际工作量。
+
+我们的期中剪枝在 $X_s$ 上比较 $R_\ell(x)=\{y\in S:d(x,y)\le \ell\}$：
+若 $R_\ell(x')\subseteq R_\ell(x)$，可删去 $x'$。在 $Y_t$ 上对前驱做对称处理。
+\textbf{同一候选在不同预算下未必仍可替代，且不相包含的集合不能剪。}
+这解释了为什么要检查不同端点能否在构建时直接共享答案。
+
+\subsection{已有方法与本文的区别}
+\begin{center}
+\captionof{table}{与本题直接相关的研究。下表比较算法思路，不代表复测了各作者的实现}
+\small\begin{tabularx}{\linewidth}{@{}p{.273\linewidth}L@{}}
+\toprule 方法 & 保存的信息及其作用\\\midrule
+K-Reach\,\cite{kreach,extended} &
+原方案用顶点覆盖和阈值编码。期刊扩展讨论压缩、两级索引及放宽覆盖约束，允许在空间不足时做额外搜索。\\
+BFSI-B\,\cite{bfsi} &
+在有向无环图上结合 BFS 生成树距离和 FELINE 索引，缩小在线搜索范围。\\
+VCRea\,\cite{vcrea} &
+在顶点覆盖上建立两跳距离标签，并给覆盖外的高出度或高入度顶点补充标签，减少邻居枚举。\\
+等价顶点压缩\,\cite{li,du} &
+$k$-RPC 要求两点的入邻居和出邻居分别相同，才能合成压缩图中的一个点。杜明等也按此条件压缩图后建立标签。\\
+\bottomrule\end{tabularx}
+\end{center}
+压缩图是减少可达索引开销的一种途径\,\cite{survey}。设图中只有 $x\to s,s\to p,u\to p$。
+$s,u$ 的入邻居不同，不能按上述条件合为一个点，却能共用同一行正长度答案。
+本文\textbf{不合并图中的顶点，而把固定 $k$ 的布尔关系按行、列分开表示}。分带和存储布局只影响这张表的构建与读写。
+
+\pg
+\section{固定预算双向签名位索引}
+如果两个顶点的出邻居完全相同，任何从其中一点出发的正长度游走都能更换起点。终点也有类似性质。
+我们把两种角色分别编号，称为固定预算双向签名位索引
+（Bidirectional Signature Bit Index, BSBI）。“固定预算”指固定跳数 $k$，“双向”指两套端点签名，查询时不做双向搜索。
+
+\subsection{为什么把零跳单独处理}
+令 $P_r(s,t)$ 表示从 $s$ 到 $t$ 存在长度为 $1$ 至 $r$ 的有向游走，约定 $P_0=0$。
+游走允许顶点重复，故环能让 $P_r(s,s)=1$。若 $s\ne t$，删去重复绕行
+不会增加长度，剩下的仍是正长度路径。因此
+\begin{equation}\label{eq:diag}
+ Q_k(s,t)=\one\{s=t\}\lor P_k(s,t).
+\end{equation}
+把出邻居集合相同的顶点记为同一源类 $\sigs(s)$，入邻居集合相同的顶点记为
+同一目标类 $\sigt(t)$。图~\ref{fig:toy} 中 $a,b$ 的两种签名完全相同。
+若先把零跳填进共享表，$(a,a)$ 的真值就会泄漏给 $(a,b)$。
+因此\textbf{同点判断必须使用原顶点编号}，共享表只记正长度关系。
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>={Stealth[length=2.0mm]},every node/.style={font=\small},
+point/.style={circle,inner sep=0pt,minimum size=7.7mm,draw=fdu,fill=pale,text=fdu,thick},
+target/.style={point,draw=mark,fill=mark!7,text=mark},edge/.style={->,line width=.75pt,draw=muted}]
+\node[point](a) at (0,1.08){$a$};
+\node[point](b) at (0,0){$b$};
+\node[point](c) at (0,-1.08){$c$};
+\node[point](p) at (1.9,.32){$p$};
+\node[point](q) at (3.8,.32){$q$};
+\node[target](u) at (5.55,1.08){$u$};
+\node[target](v) at (5.55,-.44){$v$};
+\foreach \from/\to in {a/p,b/p,c/p,p/q,q/u,q/v}\draw[edge](\from)--(\to);
+\draw[edge](c) to[bend right=20] (q);
+\draw[thin,line] (6.45,1.58)--(6.45,-1.48);
+\node[anchor=west,inner sep=0] at (7,0){%
+\renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}lccc@{}}
+\toprule 源类 & $r=1$ & $r=2$ & $r=3$\\\midrule
+$\{a,b\}$ & 100 & 110 & \textcolor{mark}{\textbf{111}}\\
+$\{c\}$   & 110 & 111 & \textcolor{mark}{\textbf{111}}\\
+$\{p\}$   & 010 & 011 & 011\\
+$\{q\}$   & 001 & 001 & 001\\
+$\{u,v\}$ & 000 & 000 & 000\\\bottomrule
+\end{tabular}};
+\end{tikzpicture}
+\captionof{figure}{七点图的正长度答案。每格三位依次对应目标 $\{p\}$、$\{q\}$、$\{u,v\}$；零入度类 $\{a,b,c\}$ 对所有行都是 0，图中略去。}
+\label{fig:toy}
+\end{center}
+
+\subsection{从一条边推到多跳}
+源类 $A$ 任选代表 $x_A$。用 $D_r[A]$ 表示这一行的目标类位集。
+令 $H(A)=\{\sigs(v):v\in\outn(x_A),\ \outn(v)\ne\varnothing\}$ 为邻居对应的\emph{源类}集合；无出边的邻居能作为终点，但其传播行为空。
+\begin{align}
+ D_1[A]&=\{\,\sigt(v):v\in\outn(x_A)\,\},\label{eq:init}\\
+ D_{r+1}[A]&=D_r[A]\ \cup\!\!\!\bigcup_{B\in H(A)}\!\!\!D_r[B].\label{eq:step}
+\end{align}
+例如 $a$ 先走到 $p$，从 $p$ 多走一步可到 $q$，再多走一步才到 $u$ 或 $v$。
+$c$ 可直接到 $q$，所以两跳时它与 $a$ 的答案不同，三跳时全部相同。
+此时可让 $\{a,b\}$ 与 $\{c\}$ 共用最终一行，尽管它们的出邻居并不相同。
+
+\pg
+\section{正确性与分组界限}
+\subsection{正长度关系可以按端点签名共享}
+\lead{引理 1}若 $\sigs(s)=\sigs(s')$ 且 $\sigt(t)=\sigt(t')$，则对任意 $r\ge1$，
+$P_r(s,t)=P_r(s',t')$。
+
+\lead{证明}给定一条由 $s$ 到 $t$ 的正长度游走。因 $s$ 与 $s'$ 的出邻居相同，
+可把第一条边的起点改为 $s'$。所得游走仍以 $t$ 结尾；因 $t$ 与 $t'$ 的
+入邻居相同，可把末边终点改为 $t'$。若只有一条边，两次替换就是
+$(s,t)\Rightarrow(s',t)\Rightarrow(s',t')$。每次替换都不改变长度，
+反向交换两组端点即可得逆命题。替换后若产生重复顶点，游走仍然合法。\hfill$\square$
+
+\subsection{位传播不会多走或漏走}
+\lead{定理 1}由式~\eqref{eq:init} 和式~\eqref{eq:step} 构造的位集对任意 $r\ge1$ 满足
+\[
+ \sigt(t)\in D_r[\sigs(s)]\quad\Longleftrightarrow\quad P_r(s,t)=1 .
+\]
+
+\lead{证明}当 $r=1$ 时，按出邻居写入目标类，结论由引理 1 成立。
+假设第 $r$ 层成立。第 $r+1$ 层若保留原有位，则已经有长度至多 $r$ 的正长度见证；
+若位来自 $D_r[B]$，选实际邻居 $v$ 使 $\sigs(v)=B$，归纳假设给出一条
+由 $v$ 到 $t$ 的正长度游走。前接 $(s,v)$ 即得长度至多 $r+1$ 的见证。
+反之，长度为一的游走早已写入，长度至少为二时，删掉第一条边 $(s,v)$，
+后缀长度在 $1$ 至 $r$ 之间，故目标位必由 $D_r[\sigs(v)]$ 引入。\hfill$\square$
+
+\lead{边界条件}孤立点、零出度源、零入度目标对应全零行或列。
+自环是合法的一跳，其正长度位自第一层起就为真。去掉自环不改变不同顶点间的
+最短距离，也不改变式~\eqref{eq:diag} 的同点真值，但可能改变 $P_k$ 的对角位。
+$k=0$ 时只比较原始编号即可，无需建表。本次实验驱动接受 $1\leq k<256$。
+
+\subsection{哪些行列已经不能再合并}
+\lead{命题 1}若完整保存正长度关系，且表示形式限定为
+$P_k(s,t)=M[f(s),g(t)]$，则同时合并相同行、相同列可使两个类数分别达到最小。
+
+\lead{证明}若 $f(s)=f(u)$，则对每个 $t$，两次查表使用同一格，因而
+$P_k(s,\cdot)=P_k(u,\cdot)$。所以至少需要与不同行数一样多的源类；目标类同理。
+以相同行、相同列的等价类编号作 $f,g$，每格取任一对代表，取值与代表无关，故上下界一致。\hfill$\square$
+
+该命题仅针对包含正环对角位的完整 $P_k$。字典布局同时做两侧合并，其余布局只合并最终行。最少类数不等于最少字节；若表内对角位任意填写，查询时再特判同点，命题不再适用。
+
+$k$-RPC 对压缩图的讨论\,\cite{li}要求同一顶点只有一个分组编号；这里两个映射彼此独立，且只服务于预先指定的 $k$。
+
+
+
+\pg
+\section{如何在有限工作区内构建索引}
+\subsection{按目标类分带，所有源类一起传播}
+记初始源类数为 $a$，初始目标类数为 $b$，包括空邻居类（若存在）。
+完整传播需要新旧两层位集。若直接分配 $a\times b$ 的两层表，常驻索引即使能压得很小，
+构建时也可能耗尽内存。我们把目标类编号切为若干宽度至多为 $W$ 的连续区间，每个区间称为一条带。
+
+设 $J$ 是任一条带。集合交对并可分配，所以
+\[
+ D_{r+1}[A]\cap J=(D_r[A]\cap J)\ \cup\!\!\!\bigcup_{B\in H(A)}\!\!\!(D_r[B]\cap J).
+\]
+\textbf{只限制终点，不限制中间顶点。}对于任意 $J$，都使用完整的 $H(A)$，且新层只读旧层。
+若误把所有中间顶点也限制在带内，图~\ref{fig:toy} 中指向 $\{u,v\}$ 的条带就可能漏掉经过 $p,q$ 的路径。
+
+\subsection{第一遍找相同行，第二遍只存代表}
+同一条带内的位串相同，不能保证整行相同。为避免保存尚未定型的长行，
+第一遍只保留行号与分组边界。令 $\Pi_i$ 为前 $i$ 条带都相同的行分组，$\Pi_0$ 只有一组。
+\begin{center}
+\captionof{table}{前缀细化示例。每条带示意为两位，竖线划分不同组}
+\label{tab:prefix}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc l@{}}
+\toprule
+已处理区域 & 行 $A$ & 行 $B$ & 行 $C$ & 行 $D$ & 分组结果\\\midrule
+第 1 带 & \texttt{10}&\texttt{10}&\texttt{10}&\texttt{00}& $\{A,B,C\}\mid\{D\}$\\
+第 2 带 & \texttt{01}&\texttt{01}&\texttt{00}&\texttt{00}& $\{A,B\}\mid\{C\}\mid\{D\}$\\
+第 3 带 & \texttt{11}&\texttt{11}&\texttt{11}&\texttt{11}& $\{A,B\}\mid\{C\}\mid\{D\}$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+第 $i$ 带计算完 $D_k$ 后，在 $\Pi_{i-1}$ 的每个非单例组内按本带位串排序，
+逐字节比较相邻行并切分。旧前缀相等且新带相等，恰好等价于新前缀相等，
+故归纳得末次分组恰为完整行分组。表~\ref{tab:prefix} 中 $C,D$ 虽然后两带一致，
+却因第一带不同而不能合并。若所有组都已成为单例，可提前结束第一遍。
+
+第二遍按相同顺序重新计算各带，传播仍覆盖全部源类，仅在输出时取每组一条代表行。
+若所有目标只占一带，可直接沿用首次结果。多带时以重算换工作区，\textbf{无需在内存里保留完整的未压缩答案矩阵}。
+
+\lead{为什么不能边更新边读取}设 $x\to y\to z\to w$ 是唯一的链。
+若第二层先把 $y$ 更新成能到 $w$，再让 $x$ 读取更新后的 $y$，
+就会把三跳的 $w$ 错记成两跳可达。分带减少的是列数，不能省掉层与层之间的隔离。
+
+\pg
+\section{存储布局与开销}
+\subsection{同一布尔关系的四种表示}
+设最终保留 $r$ 行，字典布局另把相同列合并为 $c$ 列。查询先比较原编号，
+再用两张 32 位映射表取得行、列编号。以下各布局都精确保存正长度关系，区别在定位方式。
+\begin{center}
+\captionof{table}{输出编码及查询代价。字长按 64 位，表内字节数不含两张映射共 $8n$ 字节}
+\label{tab:formats}
+\small\begin{tabularx}{\linewidth}{@{}lLr@{}}
+\toprule
+布局 & 定位方式与存储量 & 单次查找\\\midrule
+Dense & 按行连续存位，用列编号定位一个字及其位偏移。共 $8r\ceil{b/64}$ 字节。& $O(1)$\\
+Inline & 每行每 256 列一个 4 字节描述符。空块不存载荷，极稀疏块内嵌至多 3 个位置，其余用最多 31 字节短表或 32 字节位图。& $O(1)$\\
+Dict & 转置后每列按 1\,024 位分块，全局共享相同块及相同列。若有 $z$ 个不同块，存 $128z+w c\ceil{r/1024}$ 字节，$z\le 65\,536$ 时 $w=2$，否则 $w=4$。& $O(1)$\\
+Sparse16 & 每行只存真值所在的有序列号，二分查找。行偏移占 $4(r+1)$ 字节，列号在 $b\le 65\,536$ 时占 2 字节，否则占 4 字节。& $O(\log(b+1))$\\
+\bottomrule\end{tabularx}
+\end{center}
+Inline 借鉴稀疏表和位图分块切换的思路\,\cite{roaring}。分组和字典中的哈希只用于找候选，
+相等都要比较实际内容。常数次定位也可能涉及多次访存，最小布局未必最快。
+
+\subsection{构建代价与容量限制}
+令 $h=\sum_A|H(A)|$，$e=\sum_A|D_1[A]|$，$L=\ceil{b/W}$，$B=\ceil{b/64}$。
+在已排序邻接表上，以哈希分组在通常散列假设下期望用时 $O(n+m)$，
+代表邻接表按类编号排序去重至多另需 $O(m\log(n+1))$。每遍按带定位初始边，
+复制位行并传播，耗时
+\[
+ O\!\left(e+La\log(b+1)+[a+(k-1)(a+h)]B\right).
+\]
+最多计算两遍。前缀排序额外至多 $O(a\log(a+1)B)$ 个字比较。
+令 $p$ 为 $r\times b$ 代表矩阵中的真值数，
+输出 Dense 或 Inline 需 $O(n+rB)$，Sparse16 需 $O(n+rB+p)$；
+Dict 转置时枚举真位，按块和列查重，在通常散列假设下期望另需
+$O(n+rB+p+b\ceil{r/1024})$。哈希冲突会增加比较时间，不影响结果。
+
+两层位集占 $16a\ceil{W/64}$ 字节，默认带宽上限为 2\,048 列，按 32\,MiB 工作区缩窄。
+该上限\textbf{不含}图、转置、排序、哈希表和输出。例如 Dict 另需至多 $128W\ceil{r/1024}$ 字节暂存转置。输出按 256\,MiB 限额逐项检查，
+字典按 32 位块号保守计费。若超限则拒绝该布局，不把未构建的位当作假。
+最坏情况下 $r,b$ 均可达 $n$，稠密表仍需 $\Theta(n^2)$ 位。
+
+\pg
+\section{实验设计与正确性检验}
+\subsection{共同输入与工作负载}
+使用 SNAP 的三张有向图\,\cite{snap}，保留边方向，对自环和重复边按期中协议处理。
+Wiki-Vote 是用户投票网络，Gnutella31 是对等网络的一日快照，Email-EuAll 是邮件网络。
+表~\ref{tab:data} 中边数为实际输入；邮件网络原始 420\,045 条边中去掉 1\,089 条自环。
+\begin{center}
+\captionof{table}{数据规模与 $k=4$ 时的精确分组。空邻居类计入，$c$ 仅对 Dict 有意义}
+\label{tab:data}
+\small\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+数据 & 顶点 $n$ & 有向边 $m$ & 源类 $a$ & 目标类 $b$ & 结果行 $r$ & 结果列 $c$\\\midrule
+\graphrows
+\bottomrule\end{tabular*}
+\end{center}
+每张图分别构建 $k=2,4,6$ 的索引，同组不同方法使用相同查询。
+
+\lead{归档批次}沿用期中均匀、正负均衡两类分布及种子 17、29、43，每批 5\,000 条。
+六批分别重放为热批，合并打乱为混合流，两者使用相同记录。
+
+\lead{新抽均匀流}从有出边的起点和有入边的终点均匀抽取非同点对。两类新流均排除本图所有归档点对，且同一 $k$ 下二者互斥。
+
+\lead{跳数边界流}采样最短距离恰为 $k$ 和 $k+1$ 的点对，各占一半，
+每个源点每类至多取八个。后者虽可达，却必须回答假，能直接检验跳数限制。
+
+\subsection{如何判定正确}
+归档沿用 BFS 标签，新流另用分层 BFS 标注，并用 Python 队列搜索抽核。三图九组有 270\,000 条归档记录（按图、$k$、点对去重后 269\,334 条）、90\,000 条均匀新请求、82\,018 条边界请求及 1\,152 条同点检查。Wiki-Vote 的 $k=6$ 只采得 2\,018 条平衡边界请求。
+
+穷举 $2^{12}=4\,096$ 种四点无自环有向图，对 $k=1,\dots,4$ 及全部有序点对检查 262\,144 个组合；再用 513 和 1\,051 点的含环图检验跨带、块尾和自环。
+自检及 88 个成功构建的图、预算、变体组合均无错误，另 2 个组合因超限拒建。
+
+\subsection{计时口径}
+Xeon Platinum 8573C 单核绑定，GCC 14.2，C++17，\texttt{-O3 -march=native}。 每组先校验答案。
+每轮随机排列批次，先预热再计时。每进程取 11 轮中位数，实图 $k=4$ 再取三个进程中位数，$k=2,6$ 各一进程。热批为六个批次中位数的均值。
+分块 P95 取边界流预热后单次遍历中每块至多 256 条的均摊值的第 95 百分位，不是单请求尾延迟。
+
+\pg
+\section{查询时间与常驻空间}
+\subsection{比较原则}
+每张图、每个 $k$ 均按\textbf{可构建且索引字节最少}原则选择 BSBI 布局，平局按变体名排序，不使用查询或时延。K-Reach 在同一 C++ 程序中重写，沿用种子 17 的极大匹配覆盖，逐行 BFS 构建。
+
+对照中，Hybrid 按行选择稀疏表或稠密编码，Dominance 增加期中支配剪枝，Hybrid16 优先采用 16 位稀疏列号，K-Dense 用每对两位的稠密核心表。
+
+\begin{center}
+\captionof{table}{$k=4$ 的批内均摊时间（ns/条）与常驻数组大小（MiB），均越小越好}
+\label{tab:main}
+\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.04}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+图 & 方法 & 热批 & 混合 & 新均匀 & 边界 & 分块 P95 & 索引\\\midrule
+\mainrows
+\bottomrule\end{tabular*}
+\smallnote{索引按逻辑数组计，K-Reach 沿用期中口径含覆盖点编号与映射，不计原图和分配器余量。}
+\end{center}
+\subsection{换一批查询，优势还在吗}
+按表中图序，相对 Dominance，BSBI 在混合流上加速 $9.97$、$1.73$、$5.40$ 倍；换成不与归档重合的边界流，仍加速 $8.57$、$1.68$、$8.04$ 倍。
+
+但最小布局不是全局最优。在 Gnutella31 上，K-Dense 比 Sparse16 快，Hybrid16 的索引又小 3.33\,MiB。若选择 BSBI 的 Dense 则为 8.43\,ns、81.32\,MiB，时间和空间都低于 K-Dense。只与 Dominance 比较，会掩盖这种取舍。
+
+\pg
+\section{压缩来源与跳数敏感性}
+\subsection{哪些分组真正节省了空间}
+Wiki-Vote 的 4\,742 个源类在四跳时只需 2\,819 行。Gnutella31 却仅从 16\,354 行减到 16\,353 行，节省空间主要靠编码。
+\par\medskip
+\noindent\begin{minipage}{\linewidth}\centering
+\begin{tikzpicture}[x=1cm,y=.435cm,every node/.style={font=\small,inner sep=.8pt}]
+\ablationbars
+\end{tikzpicture}
+\captionof{figure}{Wiki-Vote 上逐项打开分组后的索引大小（MiB）。固定 $k=4$ 和 Dense。}
+\end{minipage}
+\begin{center}
+\captionof{table}{$k=4$ 四种布局的实测取舍。每格为索引 MiB / 混合流 ns 每条}
+\label{tab:layout}
+\small\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+图 & Dense & Inline & Dict & Sparse16\\\midrule
+\formatrows
+\bottomrule\end{tabular*}
+\smallnote{蓝色粗体为按字节选择的布局。}
+\end{center}
+在 Gnutella31 上，Inline 比 Sparse16 多用 1.14\,MiB，查询却从 107.11 降至 29.61\,ns。
+Email-EuAll 的 Sparse16 超过 256\,MiB 限额，Dict 只需 9.67\,MiB。
+
+\subsection{更换跳数上限}
+增大 $k$ 不会减少可达对，却可能使更多行相等。每个 $k$ 独立构建并按最小字节选型。
+
+\begin{center}
+\captionof{table}{BSBI 相对 Dominance 的混合流加速比与索引比}
+\label{tab:ks}
+\small\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule 图 & $k=2$ & $k=4$ & $k=6$\\\midrule
+\budgetrows
+\bottomrule\end{tabular*}
+\smallnote{每格：Dominance 用时 / BSBI 用时；BSBI 字节 / Dominance 字节。
+前者大于 1 表示更快，后者小于 100\% 表示更小。}
+\end{center}
+九组中 BSBI 均比 Dominance 快，八组索引更小。例外是 Email-EuAll 的 $k=2$，加速 $3.31$ 倍却多用 31.8\% 的空间。
+
+\pg
+\section{构建代价与压力测试}
+\subsection{查询要多频繁，预处理才值得}
+令 $T$ 为建索引秒数，$q$ 为混合流每条均摊纳秒数。
+若 BSBI 查询更快，用 $T_B,q_B$ 指代 BSBI，$T_D,q_D$ 指代 Dominance，
+则补回构建时间差的最小请求量估计为
+\begin{equation}\label{eq:threshold}
+ N^{*}=\ceil{\frac{10^9\max(0,T_B-T_D)}{q_D-q_B}}.
+\end{equation}
+模型假设访问分布和稳态吞吐不变。若 $q_D\le q_B$，不定义靠查询加速摊回的阈值。
+\begin{center}
+\captionof{table}{$k=4$ 的构建开销。D 为 Dominance，B 为选定的 BSBI}
+\label{tab:build}
+\small\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule 图 & D（s） & B（s） & D 峰值 & B 峰值 & $N^*_{\text{单}}$ & $N^*_{\text{全}}$\\\midrule
+\buildrows
+\bottomrule\end{tabular*}
+\smallnote{从内存中的正反向邻接表和已有顶点覆盖开始计时，不含读盘、生成覆盖、载入查询与校验。两种阈值均以百万次计。
+峰值为构建后进程 VmHWM 最大值（MiB），含输入图及临时对象。}
+\end{center}
+已知布局时只建一次，对应 $N^*_{\text{单}}$。在新图上按字节选型时，用四种布局独立构建时间之和估算串行试建开销，得到 $N^*_{\text{全}}$。
+三图单布局构建都比 Dominance 快。若串行试建，Gnutella31 构建约需 1.67\,s，须约 1\,256 万次查询才能摊回额外时间。
+
+\subsection{签名不重复的对照图}
+构造 $n=65\,537$ 的有向循环图，每点分别连到编号加 $1,33,177$ 后对 $n$ 取模的点。
+源、目标签名均不重复。$k=4$ 时三种步长的非负使用次数之和为 1 到 4，
+不同组合不会产生相同位移，故每行只有 $\binom{7}{3}-1=34$ 个真位。
+单层对齐位表需 512.51\,MiB。Sparse16 在这里须改用 32 位列号，索引为 9.25\,MiB；
+把输出限额收紧至 2\,MiB 时程序明确拒建。
+
+\subsection{缩窄条带能省多少内存}
+在这张图上，32\,MiB 限额将带宽从 2\,048 缩至 1\,792。再减至 512，
+双层表由 28 降至 8\,MiB，进程峰值由 64.17 降至 44.52\,MiB，
+而构建由 1.42 增至 1.89 秒。最终字节数不变。
+
+\pg
+\section{结论与适用范围}
+对固定跳数的频繁查询，可以把“比对两端候选”改为“查找一格正长度答案”。
+起点和终点按邻居分别分组，使有限跳传播可以在较小的矩阵上计算；
+再按完整结果去重，使原本邻居不同的顶点也有机会共享存储。
+本次实测中，Gnutella31 最能体现布局的影响：若只按容量会选 Sparse16，若给出 17\,MiB 的空间预算并优先考虑稳态查询时间，Inline 才是四个布局中更合适的选择。
+
+\lead{部署条件}只有图和 $k$ 都足够稳定，额外的构建开销才可能摊薄。
+动态修改一条边可能改变端点等价类和许多可达位，本实现没有增量维护。
+若查询很少，截断 BFS 通常是更简单的出发点；若预算经常变化，
+应把多份索引相加后再与保留距离的方案比较。
+
+\lead{证据范围}实验覆盖三张真实图和三种跳数，不代表任意拓扑或更大图。
+查询时间受缓存、访问顺序和硬件影响。下一步可在固定 $n,m$ 下改变邻居重复程度，
+分离“分组带来的空间变化”和“缓存命中带来的时间变化”，再判断是否值得在构建前预测布局。
+
+\smallnote{复核路径：\texttt{code/fixed\_k/} 为实现及实验驱动，\texttt{docs/final/results/} 含输入摘要、逐次计时与校验和。各实验表和消融图由同一份 \texttt{summary.json} 自动生成。}
+
+\begingroup
+\small
+\renewcommand{\refname}{参考文献}
+\newcommand{\paper}[2]{\href{#1}{#2}}
+\begin{thebibliography}{9}\raggedright
+\setlength{\itemsep}{2.7pt}\setlength{\parskip}{0pt}
+\bibitem{kreach} J. Cheng, Z. Shang, H. Cheng, H. Wang, J. X. Yu.
+\paper{https://doi.org/10.14778/2350229.2350247}{K-Reach: Who is in Your Small World}.
+\emph{Proceedings of the VLDB Endowment}, 5(11):1292–1303, 2012.
+\bibitem{extended} J. Cheng, Z. Shang, H. Cheng, H. Wang, J. X. Yu.
+\paper{https://doi.org/10.1007/s00778-013-0346-6}{Efficient processing of $k$-hop reachability queries}.
+\emph{The VLDB Journal}, 23:227–252, 2014.
+\bibitem{bfsi} X. Xie, X. Yang, X. Wang, H. Jin, D. Wang, X. Ke.
+\paper{https://doi.org/10.1016/j.inffus.2017.02.009}{BFSI-B: An improved K-hop graph reachability queries for cyber-physical systems}.
+\emph{Information Fusion}, 38:35–42, 2017.
+\bibitem{vcrea} X. Tang, J. Zhou, Y. Shi, X. Liu, K. Lin.
+\paper{https://doi.org/10.3390/app13063470}{Efficient Processing of $k$-Hop Reachability Queries on Directed Graphs}.
+\emph{Applied Sciences}, 13(6):3470, 2023.
+\bibitem{li} 李鸣鹏，高宏，邹兆年. \paper{https://doi.org/10.13328/j.cnki.jos.004567}{基于图压缩的 $k$ 可达查询处理}. 软件学报，2014，25(4):797–812.
+\bibitem{du} 杜明，林铿，周军锋. \paper{https://computing.hit.edu.cn/_upload/article/files/f6/99/3352e97d48b8b4819d7e57e017c2/7c60cf45-7251-42b6-838d-efee3a38b647.pdf}{有向图上 $k$ 步可达查询处理}. 智能计算机与应用，2021，11(1).
+\bibitem{survey} C. Zhang, A. Bonifati, M. T. Özsu.
+\paper{https://arxiv.org/abs/2311.03542v2}{Indexing Techniques for Graph Reachability Queries}.
+arXiv:2311.03542v2, 2025.
+\bibitem{roaring} S. Chambi, D. Lemire, O. Kaser, R. Godin.
+\paper{https://arxiv.org/abs/1402.6407v10}{Better bitmap performance with Roaring bitmaps}.
+arXiv:1402.6407v10, 2016.
+\bibitem{snap} Stanford Network Analysis Project.
+\paper{https://snap.stanford.edu/data/wiki-Vote.html}{Wiki-Vote},
+\paper{https://snap.stanford.edu/data/p2p-Gnutella31.html}{p2p-Gnutella31},
+\paper{https://snap.stanford.edu/data/email-EuAll.html}{email-EuAll}.
+Stanford Large Network Dataset Collection.
+\end{thebibliography}
+\endgroup
+
+\end{document}

@@ -4,6 +4,10 @@
 
 本项目研究有向图上的 K-hop 可达性查询，阅读并实现 K-Reach（PVLDB 2012），提出**预算相关的边界支配剪枝**，在保持精确判定的同时减少候选枚举。
 
+## 期末项目：固定预算双向签名位索引（BSBI）
+
+期末版将在线候选枚举换成按角色共享的精确可达表。[期末材料入口](docs/final/README.md) · [汇报 PDF](docs/final/slides/talk.pdf) · [课程报告 PDF](docs/final/report/report.pdf) · [实验复现](code/fixed_k/README.md)。以下保留期中项目与原实验。
+
 ## 汇报与演示
 
 - **[第十三组-期中汇报.pdf](docs/第十三组-期中汇报.pdf)**：13 页主讲，约 10 分钟；其后 14 页问答备份，主讲到结论页停止。
@@ -66,4 +70,3 @@ python code/query.py --dataset wiki-Vote --method ranked
 可用 `-Python 'C:\path\to\python.exe'` 更换解释器；没有浏览器环境时可显式 `-SkipBrowserCheck`，复用随交付保存的浏览器证据。重新下载公开输入用 `python code/scripts/acquire.py --proxy http://127.0.0.1:7897`。构建脚本默认复用保存的计时，只有 -RerunExperiments 才重新测量。
 
 主讲论文：[K-Reach, 2012](https://doi.org/10.14778/2350229.2350247)。相关研究：[VCRea, 2023](https://doi.org/10.3390/app13063470)、[CSUR, 在线 2025 / 卷期 2026](https://doi.org/10.1145/3776737)。原文实验、本机实验、合成压力测试分别标明。论文链接、阅读笔记和下载脚本均在项目目录中。
-

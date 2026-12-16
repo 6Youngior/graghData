@@ -1,0 +1,48 @@
+\section{问题与动机}
+
+\begin{frame}{最多走三条边，能从 $s$ 到达 $t$ 吗？}
+对静态无权有向图，先固定跳数上限 $k$，再反复查询不同点对。
+\par\vspace{4mm}
+\begin{columns}[c,onlytextwidth]
+\column{.55\textwidth}\centering
+\resizebox{\linewidth}{!}{\CycleGraph{0}}
+\par\vspace{2mm}最短路径为 $\color{Teal}s\to a\to b\to t$。
+\column{.405\textwidth}
+\lead{判定条件}
+$Q_k(s,t)=[d_G(s,t)\le k]$\par\vspace{2.5mm}
+\begin{tabular}{@{}ll@{}}
+$k=2$ & 不可达\\[.6mm]
+$k=3$ & \T{可达}\\
+\end{tabular}
+\par\vspace{2.5mm}
+同一点走零步就能到达。
+\end{columns}
+\demo{从 $s$ 出发和从 $c$ 出发，第一步都只能走到 $a$。}
+\end{frame}
+
+\begin{frame}{期中的边界剪枝为什么在两张图上几乎无效？}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\lead{K-Reach 的核心点对}
+\smalltext
+若不同的 $s,t$ 都在顶点覆盖外，首跳的终点 $u$ 和末跳的起点 $v$ 都在覆盖内。
+\[
+    s\to u\ \underbrace{\leadsto}_{\le k-2}\ v\to t
+\]
+核心表能判断 $d(u,v)\le k-2$，但查询可能需要尝试全部邻居组合。
+\column{.48\textwidth}
+\lead{期中实验，$k=4$}
+{\smalltext
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.35}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+有向图 & 查表减少 & 加速比\\\midrule
+Wiki-Vote & 24.1\% & $1.28\times$\\
+Gnutella31 & 0.1\% & $0.99\times$\\
+Email-EuAll & 3.1\% & $1.01\times$\\\bottomrule
+\end{tabular*}\par\vspace{1.8mm}
+可达集合有包含关系时才能剪枝。候选删得少，查表次数几乎不变。}
+\end{columns}
+\aside{来源：Cheng 等，PVLDB 2012。期中在同一编码下按批配对，取加速比的几何均值。}
+\demo{这次直接预计算一类起点到一类终点的答案。}
+\end{frame}

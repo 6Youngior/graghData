@@ -1,0 +1,28 @@
+% Shared five-vertex example; its geometry stays fixed as the two ends change.
+\tikzset{
+  vertex/.style={circle,draw=FBlue,fill=white,line width=.8pt,inner sep=0pt,
+                 minimum size=8mm,text=Navy,font=\large},
+  query/.style={vertex,fill=FBlue!10,draw=FBlue,line width=1.35pt},
+  walk/.style={-{Stealth[length=2.6mm,width=2.0mm]},line width=.95pt,draw=Edge},
+  used/.style={walk,draw=Teal,line width=1.6pt}
+}
+% #1=0 shows s->t, 1 highlights the two shared classes, 2 shows the cycle.
+\newcommand{\CycleGraph}[1]{%
+\begin{tikzpicture}[x=10mm,y=10mm]
+  \node[query] (s) at (0,0) {$s$};
+  \node[vertex](a) at (1.95,0) {$a$};
+  \node[vertex](b) at (4.05,0) {$b$};
+  \node[query] (t) at (6,0) {$t$};
+  \ifnum#1=0\node[vertex](c) at (3,1.95) {$c$};
+  \else\node[query](c) at (3,1.95) {$c$};\fi
+  \ifcase#1
+    \draw[walk] (b)--(c); \draw[walk] (c)--(a);
+    \draw[used] (s)--(a); \draw[used] (a)--(b); \draw[used] (b)--(t);
+  \or
+    \draw[used] (s)--(a); \draw[used] (c)--(a); \draw[walk] (a)--(b);
+    \draw[used,draw=FBlue] (b)--(t); \draw[used,draw=FBlue] (b)--(c);
+  \else
+    \draw[walk] (s)--(a); \draw[walk] (b)--(t);
+    \draw[used] (a)--(b); \draw[used] (b)--(c); \draw[used] (c)--(a);
+  \fi
+\end{tikzpicture}}
