@@ -1,61 +1,390 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="930" height="332" viewBox="0 0 930 332" role="img" aria-labelledby="title desc">
-<title id="title">K-Reach vs. Ours</title><desc id="desc">Grouped bars show average query time and deployed index size for Wiki-Vote, Gnutella31 and Email-EuAll. Ours is lower on both measures for all three graphs in the k equals 4 benchmark.</desc>
-<rect x=".5" y=".5" width="929" height="331" rx="12" fill="#fff" stroke="#dfe6e9"/>
-<g font-family="Arial, Helvetica, sans-serif" fill="#253343">
-<rect x="338" y="23" width="17" height="12" rx="2" fill="#d6dce2" stroke="#98a4b1"/><rect x="515" y="23" width="17" height="12" rx="2" fill="#18786e"/>
-<text x="363" y="34" text-anchor="start" font-size="15" font-weight="600" fill="#253343">K-Reach</text>
-<text x="540" y="34" text-anchor="start" font-size="15" font-weight="600" fill="#253343">Ours</text>
-<text x="59" y="75" text-anchor="start" font-size="17" font-weight="600" fill="#253343">Query time (ns/query)</text>
-<path d="M59 264.00h370" stroke="#83909b"/>
-<text x="51" y="268" text-anchor="end" font-size="11" font-weight="400" fill="#536474">0</text>
-<path d="M59 224.75h370" stroke="#e1e7eb"/>
-<text x="51" y="228.75" text-anchor="end" font-size="11" font-weight="400" fill="#536474">50</text>
-<path d="M59 185.50h370" stroke="#e1e7eb"/>
-<text x="51" y="189.5" text-anchor="end" font-size="11" font-weight="400" fill="#536474">100</text>
-<path d="M59 146.25h370" stroke="#e1e7eb"/>
-<text x="51" y="150.25" text-anchor="end" font-size="11" font-weight="400" fill="#536474">150</text>
-<path d="M59 107.00h370" stroke="#e1e7eb"/>
-<text x="51" y="111" text-anchor="end" font-size="11" font-weight="400" fill="#536474">200</text>
-<text x="117" y="285" text-anchor="middle" font-size="13" font-weight="400" fill="#253343">Wiki-Vote</text>
-<rect x="83" y="233.16" width="31" height="30.84" rx="1.5" fill="#d6dce2" stroke="#98a4b1" stroke-width=".6"/>
-<text x="98.5" y="227.15735" text-anchor="middle" font-size="11" font-weight="600" fill="#536474">39.29</text>
-<rect x="120" y="261.68" width="31" height="2.32" rx="1.5" fill="#18786e"/>
-<text x="135.5" y="255.6764" text-anchor="middle" font-size="11" font-weight="600" fill="#18786e">2.96</text>
-<text x="242" y="285" text-anchor="middle" font-size="13" font-weight="400" fill="#253343">Gnutella31</text>
-<rect x="208" y="132.17" width="31" height="131.83" rx="1.5" fill="#d6dce2" stroke="#98a4b1" stroke-width=".6"/>
-<text x="223.5" y="126.17495" text-anchor="middle" font-size="11" font-weight="600" fill="#536474">167.93</text>
-<rect x="245" y="179.92" width="31" height="84.08" rx="1.5" fill="#18786e"/>
-<text x="260.5" y="173.91865" text-anchor="middle" font-size="11" font-weight="600" fill="#18786e">107.11</text>
-<text x="367" y="285" text-anchor="middle" font-size="13" font-weight="400" fill="#253343">Email-EuAll</text>
-<rect x="333" y="224.56" width="31" height="39.44" rx="1.5" fill="#d6dce2" stroke="#98a4b1" stroke-width=".6"/>
-<text x="348.5" y="218.5616" text-anchor="middle" font-size="11" font-weight="600" fill="#536474">50.24</text>
-<rect x="370" y="255.40" width="31" height="8.60" rx="1.5" fill="#18786e"/>
-<text x="385.5" y="249.40425" text-anchor="middle" font-size="11" font-weight="600" fill="#18786e">10.95</text>
-<text x="519" y="75" text-anchor="start" font-size="17" font-weight="600" fill="#253343">Index size (MiB)</text>
-<path d="M519 264.00h370" stroke="#83909b"/>
-<text x="511" y="268" text-anchor="end" font-size="11" font-weight="400" fill="#536474">0</text>
-<path d="M519 224.75h370" stroke="#e1e7eb"/>
-<text x="511" y="228.75" text-anchor="end" font-size="11" font-weight="400" fill="#536474">10</text>
-<path d="M519 185.50h370" stroke="#e1e7eb"/>
-<text x="511" y="189.5" text-anchor="end" font-size="11" font-weight="400" fill="#536474">20</text>
-<path d="M519 146.25h370" stroke="#e1e7eb"/>
-<text x="511" y="150.25" text-anchor="end" font-size="11" font-weight="400" fill="#536474">30</text>
-<path d="M519 107.00h370" stroke="#e1e7eb"/>
-<text x="511" y="111" text-anchor="end" font-size="11" font-weight="400" fill="#536474">40</text>
-<text x="577" y="285" text-anchor="middle" font-size="13" font-weight="400" fill="#253343">Wiki-Vote</text>
-<rect x="543" y="256.39" width="31" height="7.61" rx="1.5" fill="#d6dce2" stroke="#98a4b1" stroke-width=".6"/>
-<text x="558.5" y="250.38549999999998" text-anchor="middle" font-size="11" font-weight="600" fill="#536474">1.94</text>
-<rect x="580" y="261.45" width="31" height="2.55" rx="1.5" fill="#18786e"/>
-<text x="595.5" y="255.44875000000002" text-anchor="middle" font-size="11" font-weight="600" fill="#18786e">0.65</text>
-<text x="702" y="285" text-anchor="middle" font-size="13" font-weight="400" fill="#253343">Gnutella31</text>
-<rect x="668" y="176.55" width="31" height="87.45" rx="1.5" fill="#d6dce2" stroke="#98a4b1" stroke-width=".6"/>
-<text x="683.5" y="170.551" text-anchor="middle" font-size="11" font-weight="600" fill="#536474">22.28</text>
-<rect x="705" y="202.34" width="31" height="61.66" rx="1.5" fill="#18786e"/>
-<text x="720.5" y="196.33825" text-anchor="middle" font-size="11" font-weight="600" fill="#18786e">15.71</text>
-<text x="827" y="285" text-anchor="middle" font-size="13" font-weight="400" fill="#253343">Email-EuAll</text>
-<rect x="793" y="140.48" width="31" height="123.52" rx="1.5" fill="#d6dce2" stroke="#98a4b1" stroke-width=".6"/>
-<text x="808.5" y="134.48025" text-anchor="middle" font-size="11" font-weight="600" fill="#536474">31.47</text>
-<rect x="830" y="226.05" width="31" height="37.95" rx="1.5" fill="#18786e"/>
-<text x="845.5" y="220.04525" text-anchor="middle" font-size="11" font-weight="600" fill="#18786e">9.67</text>
-<text x="465" y="313" text-anchor="middle" font-size="12" font-weight="400" fill="#536474">k = 4 · 30,000 shuffled warm queries per graph · lower is better</text>
-</g></svg>
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="519.84pt" height="218.88pt" viewBox="0 0 519.84 218.88" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <title>K-Reach versus Ours</title>
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:title>K-Reach versus Ours</dc:title>
+    <dc:description>Fixed k=4, same machine and same 30,000 shuffled warm queries per graph. K-Reach: same-machine k-hybrid reproduction without dominance pruning. Ours: minimum deployed-index BSBI layout per dataset. Data: docs/final/results/summary.json.</dc:description>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 218.88 
+L 519.84 218.88 
+L 519.84 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 85.7736 180.79488 
+L 274.869761 180.79488 
+L 274.869761 49.90464 
+L 85.7736 49.90464 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="m2686b47280" d="M 0 0 
+L 0 3 
+" style="stroke: #000000; stroke-width: 0.7"/>
+      </defs>
+      <g>
+       <use xlink:href="#m2686b47280" x="85.7736" y="180.79488" style="stroke: #000000; stroke-width: 0.7"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 9px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: middle" x="85.7736" y="193.317068" transform="rotate(-0 85.7736 193.317068)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#m2686b47280" x="130.796495" y="180.79488" style="stroke: #000000; stroke-width: 0.7"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 9px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: middle" x="130.796495" y="193.317068" transform="rotate(-0 130.796495 193.317068)">50</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#m2686b47280" x="175.819391" y="180.79488" style="stroke: #000000; stroke-width: 0.7"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 9px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: middle" x="175.819391" y="193.317068" transform="rotate(-0 175.819391 193.317068)">100</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#m2686b47280" x="220.842286" y="180.79488" style="stroke: #000000; stroke-width: 0.7"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 9px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: middle" x="220.842286" y="193.317068" transform="rotate(-0 220.842286 193.317068)">150</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#m2686b47280" x="265.865182" y="180.79488" style="stroke: #000000; stroke-width: 0.7"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 9px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: middle" x="265.865182" y="193.317068" transform="rotate(-0 265.865182 193.317068)">200</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_6"/>
+     <g id="text_6">
+      <text style="font-size: 9.5px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: end" x="77.7736" y="73.842175" transform="rotate(-0 77.7736 73.842175)">Wiki-Vote</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_7"/>
+     <g id="text_7">
+      <text style="font-size: 9.5px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: end" x="77.7736" y="120.422331" transform="rotate(-0 77.7736 120.422331)">Gnutella31</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_8"/>
+     <g id="text_8">
+      <text style="font-size: 9.5px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: end" x="77.7736" y="167.002488" transform="rotate(-0 77.7736 167.002488)">Email-EuAll</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 85.7736 180.79488 
+L 85.7736 49.90464 
+" style="fill: none; stroke: #41484f; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 85.7736 180.79488 
+L 274.869761 180.79488 
+" style="fill: none; stroke: #41484f; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: end; fill: #20252b" x="75.373311" y="36.735921" transform="rotate(-0 75.373311 36.735921)">a</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: start; fill: #20252b" x="85.7736" y="35.187567" transform="rotate(-0 85.7736 35.187567)">Query time (ns/query)</text>
+   </g>
+   <g id="patch_5">
+    <path d="M 85.7736 68.746313 
+L 121.151361 68.746313 
+L 121.151361 59.942664 
+L 85.7736 59.942664 
+z
+" clip-path="url(#p3d5b6eff25)" style="fill: #d1d7db"/>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 9.3px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: start; fill: #20252b" x="125.151361" y="66.74941" transform="rotate(-0 125.151361 66.74941)">39.29</text>
+   </g>
+   <g id="patch_6">
+    <path d="M 85.7736 80.857154 
+L 88.435619 80.857154 
+L 88.435619 72.053504 
+L 85.7736 72.053504 
+z
+" clip-path="url(#p3d5b6eff25)" style="fill: #286d94"/>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 9.3px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: start; fill: #20252b" x="92.435619" y="78.860251" transform="rotate(-0 92.435619 78.860251)">2.96</text>
+   </g>
+   <g id="patch_7">
+    <path d="M 85.7736 115.32647 
+L 236.988497 115.32647 
+L 236.988497 106.52282 
+L 85.7736 106.52282 
+z
+" clip-path="url(#p3d5b6eff25)" style="fill: #d1d7db"/>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 9.3px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: start; fill: #20252b" x="240.988497" y="113.329567" transform="rotate(-0 240.988497 113.329567)">167.93</text>
+   </g>
+   <g id="patch_8">
+    <path d="M 85.7736 127.437311 
+L 182.223723 127.437311 
+L 182.223723 118.633661 
+L 85.7736 118.633661 
+z
+" clip-path="url(#p3d5b6eff25)" style="fill: #286d94"/>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 9.3px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: start; fill: #20252b" x="186.223723" y="125.440408" transform="rotate(-0 186.223723 125.440408)">107.11</text>
+   </g>
+   <g id="patch_9">
+    <path d="M 85.7736 161.906627 
+L 131.015412 161.906627 
+L 131.015412 153.102977 
+L 85.7736 153.102977 
+z
+" clip-path="url(#p3d5b6eff25)" style="fill: #d1d7db"/>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 9.3px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: start; fill: #20252b" x="135.015412" y="159.909724" transform="rotate(-0 135.015412 159.909724)">50.24</text>
+   </g>
+   <g id="patch_10">
+    <path d="M 85.7736 174.017467 
+L 95.630983 174.017467 
+L 95.630983 165.213818 
+L 85.7736 165.213818 
+z
+" clip-path="url(#p3d5b6eff25)" style="fill: #286d94"/>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 9.3px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: start; fill: #20252b" x="99.630983" y="172.020564" transform="rotate(-0 99.630983 172.020564)">10.95</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_11">
+    <path d="M 319.307359 180.79488 
+L 508.40352 180.79488 
+L 508.40352 49.90464 
+L 319.307359 49.90464 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_6">
+     <g id="line2d_9">
+      <g>
+       <use xlink:href="#m2686b47280" x="319.307359" y="180.79488" style="stroke: #000000; stroke-width: 0.7"/>
+      </g>
+     </g>
+     <g id="text_17">
+      <text style="font-size: 9px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: middle" x="319.307359" y="193.317068" transform="rotate(-0 319.307359 193.317068)">0</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#m2686b47280" x="366.581399" y="180.79488" style="stroke: #000000; stroke-width: 0.7"/>
+      </g>
+     </g>
+     <g id="text_18">
+      <text style="font-size: 9px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: middle" x="366.581399" y="193.317068" transform="rotate(-0 366.581399 193.317068)">10</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_11">
+      <g>
+       <use xlink:href="#m2686b47280" x="413.855439" y="180.79488" style="stroke: #000000; stroke-width: 0.7"/>
+      </g>
+     </g>
+     <g id="text_19">
+      <text style="font-size: 9px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: middle" x="413.855439" y="193.317068" transform="rotate(-0 413.855439 193.317068)">20</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#m2686b47280" x="461.12948" y="180.79488" style="stroke: #000000; stroke-width: 0.7"/>
+      </g>
+     </g>
+     <g id="text_20">
+      <text style="font-size: 9px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: middle" x="461.12948" y="193.317068" transform="rotate(-0 461.12948 193.317068)">30</text>
+     </g>
+    </g>
+    <g id="xtick_10">
+     <g id="line2d_13">
+      <g>
+       <use xlink:href="#m2686b47280" x="508.40352" y="180.79488" style="stroke: #000000; stroke-width: 0.7"/>
+      </g>
+     </g>
+     <g id="text_21">
+      <text style="font-size: 9px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: middle" x="508.40352" y="193.317068" transform="rotate(-0 508.40352 193.317068)">40</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_4">
+     <g id="line2d_14"/>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_15"/>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_16"/>
+    </g>
+   </g>
+   <g id="patch_12">
+    <path d="M 319.307359 180.79488 
+L 319.307359 49.90464 
+" style="fill: none; stroke: #41484f; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 319.307359 180.79488 
+L 508.40352 180.79488 
+" style="fill: none; stroke: #41484f; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: end; fill: #20252b" x="308.90707" y="36.735921" transform="rotate(-0 308.90707 36.735921)">b</text>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: start; fill: #20252b" x="319.307359" y="35.187567" transform="rotate(-0 319.307359 35.187567)">Index size (MiB)</text>
+   </g>
+   <g id="patch_14">
+    <path d="M 319.307359 68.746313 
+L 328.501559 68.746313 
+L 328.501559 59.942664 
+L 319.307359 59.942664 
+z
+" clip-path="url(#pa68c406904)" style="fill: #d1d7db"/>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 9.3px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: start; fill: #20252b" x="332.501559" y="66.74941" transform="rotate(-0 332.501559 66.74941)">1.94</text>
+   </g>
+   <g id="patch_15">
+    <path d="M 319.307359 80.857154 
+L 322.36109 80.857154 
+L 322.36109 72.053504 
+L 319.307359 72.053504 
+z
+" clip-path="url(#pa68c406904)" style="fill: #286d94"/>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 9.3px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: start; fill: #20252b" x="326.36109" y="78.860251" transform="rotate(-0 326.36109 78.860251)">0.65</text>
+   </g>
+   <g id="patch_16">
+    <path d="M 319.307359 115.32647 
+L 424.628451 115.32647 
+L 424.628451 106.52282 
+L 319.307359 106.52282 
+z
+" clip-path="url(#pa68c406904)" style="fill: #d1d7db"/>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 9.3px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: start; fill: #20252b" x="428.628451" y="113.329567" transform="rotate(-0 428.628451 113.329567)">22.28</text>
+   </g>
+   <g id="patch_17">
+    <path d="M 319.307359 127.437311 
+L 393.590462 127.437311 
+L 393.590462 118.633661 
+L 319.307359 118.633661 
+z
+" clip-path="url(#pa68c406904)" style="fill: #286d94"/>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 9.3px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: start; fill: #20252b" x="397.590462" y="125.440408" transform="rotate(-0 397.590462 125.440408)">15.71</text>
+   </g>
+   <g id="patch_18">
+    <path d="M 319.307359 161.906627 
+L 468.10197 161.906627 
+L 468.10197 153.102977 
+L 319.307359 153.102977 
+z
+" clip-path="url(#pa68c406904)" style="fill: #d1d7db"/>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 9.3px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: start; fill: #20252b" x="472.10197" y="159.909724" transform="rotate(-0 472.10197 159.909724)">31.47</text>
+   </g>
+   <g id="patch_19">
+    <path d="M 319.307359 174.017467 
+L 365.03976 174.017467 
+L 365.03976 165.213818 
+L 319.307359 165.213818 
+z
+" clip-path="url(#pa68c406904)" style="fill: #286d94"/>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 9.3px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: start; fill: #20252b" x="369.03976" y="172.020564" transform="rotate(-0 369.03976 172.020564)">9.67</text>
+   </g>
+  </g>
+  <g id="legend_1">
+   <g id="patch_20">
+    <path d="M 222.640853 20.83659 
+L 238.032853 20.83659 
+L 238.032853 13.55659 
+L 222.640853 13.55659 
+z
+" style="fill: #d1d7db"/>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 10.4px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: start; fill: #20252b" x="246.352853" y="20.83659" transform="rotate(-0 246.352853 20.83659)">K-Reach</text>
+   </g>
+   <g id="patch_21">
+    <path d="M 309.173728 20.83659 
+L 324.565728 20.83659 
+L 324.565728 13.55659 
+L 309.173728 13.55659 
+z
+" style="fill: #286d94"/>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 10.4px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: start; fill: #20252b" x="332.885728" y="20.83659" transform="rotate(-0 332.885728 20.83659)">Ours</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p3d5b6eff25">
+   <rect x="85.7736" y="49.90464" width="189.096161" height="130.89024"/>
+  </clipPath>
+  <clipPath id="pa68c406904">
+   <rect x="319.307359" y="49.90464" width="189.096161" height="130.89024"/>
+  </clipPath>
+ </defs>
+</svg>
