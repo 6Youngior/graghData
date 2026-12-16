@@ -14,6 +14,10 @@
   <a href="code/fixed_k/README.md">实验复现</a>
 </p>
 
+[![K-Reach 与 Ours 在三张图上的查询耗时和部署索引大小](docs/final/assets/kreach-vs-ours.svg)](docs/final/results/summary.json)
+
+<sub>K-Reach 为同机复现（Hybrid 编码，不含期中支配剪枝）；Ours 为各图部署空间最小的 BSBI 布局。</sub>
+
 BSBI 为静态有向图上的重复查询预先计算可共享的答案。建索引时固定跳数上限 `k`。查询时只需给出两个顶点：**从起点沿箭头走，最多经过 `k` 条边，能到终点吗？**
 
 [![图中 a 到 u 至少需要三跳，c 到 u 只需两跳。看右表最后一列，两个答案分别为 0 和 1。](docs/final/assets/bsbi-query.svg)](docs/final/visualization/index.html)
