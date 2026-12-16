@@ -88,7 +88,8 @@
   \renewcommand{\arraystretch}{1.8}
   \begin{tabular}{ll}
     \textbf{报告类型：} & \underline{\makebox[9em][c]{期末课程报告}} \\
-    \textbf{小组编号：} & \underline{\makebox[9em][c]{\groupname}}
+    \textbf{小组编号：} & \underline{\makebox[9em][c]{\groupname}} \\
+    \textbf{小组成员：} & \underline{\makebox[15em][c]{谢先沛、刘宇阳、王灏鸣、谌令涵}}
   \end{tabular}
   \vfill
   {\zihao{4}二〇二六年十二月\par}
@@ -96,18 +97,26 @@
 \end{titlepage}
 
 
-\resetmathspacing
-\section{问题与动机}
-\noindent\begin{minipage}{\linewidth}
-\small
-\lead{摘要}在静态有向图上反复回答“从 $s$ 到 $t$ 至多走 $k$ 条边能否到达”时，
+\pagenumbering{Roman}
+\markright{摘要与目录}
+{\ctexset{section/format=\centering\Large\bfseries}\section*{摘要}}
+\phantomsection\addcontentsline{toc}{section}{摘要}
+在静态有向图上反复回答“从 $s$ 到 $t$ 至多走 $k$ 条边能否到达”时，
 Dominance 的支配剪枝只在候选之间存在包含关系时有效。本文直接保存固定 $k$ 的正长度可达关系：按出邻居给起点分组，按入邻居给终点分组，在两类端点之间计算并共享布尔答案。查询时只需按两端编号查表，不再枚举边界点对。在三张 SNAP 图上，$k=4$ 时，相对采用相同编译环境的Dominance，打乱后的三万条查询加速 $1.73$ 至 $9.97$ 倍，索引缩小 31.6\% 至 72.2\%。
 最坏情况下仍需二次空间，适合在固定预算下反复查询静态图。
 
 \smallskip
 \noindent\textbf{关键词}\quad 有向图；跳数受限可达性；等价类；位并行；索引压缩
-\end{minipage}
-\barsep
+
+\begingroup
+  \ctexset{section/format=\centering\Large\bfseries}
+  \setcounter{tocdepth}{2}
+  \tableofcontents
+\endgroup
+\clearpage
+\pagenumbering{arabic}
+\resetmathspacing
+\section{Problem：问题定义}
 \subsection{任务定义}
 在引用网络中，一篇论文能否沿至多四次引用追溯到另一篇论文？设静态无权
 有向图 $G=(V,E)$，$n=|V|$，$m=|E|$，$d(s,t)$ 为最短有向路径长度，
@@ -130,8 +139,8 @@ Dominance 可以剪去被其他候选覆盖的可达范围；若各候选的范�
 \lead{评估}对三张真实有向图验证准确性，考察查询耗时、常驻空间和构建开销。
 
 \pg
-\section{从核心点对到答案矩阵}
-\subsection{K-Reach 在查询时还要做什么}
+\subsection{从核心点对到答案矩阵}
+\subsubsection{K-Reach 在查询时还要做什么}
 顶点覆盖 $S$ 至少包含每条边的一个端点。若 $s\notin S$，第一跳必进入 $S$；
 若 $t\notin S$，最后一跳必从 $S$ 出发。对 $s\ne t$，设
 \[
@@ -152,7 +161,7 @@ Dominance 在 $X_s$ 上比较 $R_\ell(x)=\{y\in S:d(x,y)\le \ell\}$：
 \textbf{同一候选在不同预算下未必仍可替代，且不相包含的集合不能剪。}
 这解释了为什么要检查不同端点能否在构建时直接共享答案。
 
-\subsection{已有方法与本文的区别}
+\subsubsection{已有方法与本文的区别}
 \begin{center}
 \captionof{table}{与本题直接相关的研究。下表比较算法思路，不代表复测了各作者的实现}
 \small\begin{tabularx}{\linewidth}{@{}p{.273\linewidth}L@{}}
@@ -172,12 +181,13 @@ $s,u$ 的入邻居不同，不能按上述条件合为一个点，却能共用�
 本文\textbf{不合并图中的顶点，而把固定 $k$ 的布尔关系按行、列分开表示}。分带和存储布局只影响这张表的构建与读写。
 
 \pg
-\section{固定预算双向签名位索引}
+\section{Method：方法}
+\subsection{固定预算双向签名位索引}
 如果两个顶点的出邻居完全相同，任何从其中一点出发的正长度游走都能更换起点。终点也有类似性质。
 我们把两种角色分别编号，称为固定预算双向签名位索引
 （Bidirectional Signature Bit Index, BSBI）。“固定预算”指固定跳数 $k$，“双向”指两套端点签名，查询时不做双向搜索。
 
-\subsection{为什么把零跳单独处理}
+\subsubsection{为什么把零跳单独处理}
 令 $P_r(s,t)$ 表示从 $s$ 到 $t$ 存在长度为 $1$ 至 $r$ 的有向游走，约定 $P_0=0$。
 游走允许顶点重复，故环能让 $P_r(s,s)=1$。若 $s\ne t$，删去重复绕行
 不会增加长度，剩下的仍是正长度路径。因此
@@ -217,7 +227,7 @@ $\{u,v\}$ & 000 & 000 & 000\\\bottomrule
 \label{fig:toy}
 \end{center}
 
-\subsection{从一条边推到多跳}
+\subsubsection{从一条边推到多跳}
 源类 $A$ 任选代表 $x_A$。用 $D_r[A]$ 表示这一行的目标类位集。
 令 $H(A)=\{\sigs(v):v\in\outn(x_A),\ \outn(v)\ne\varnothing\}$ 为邻居对应的\emph{源类}集合；无出边的邻居能作为终点，但其传播行为空。
 \begin{align}
@@ -229,8 +239,8 @@ $c$ 可直接到 $q$，所以两跳时它与 $a$ 的答案不同，三跳时全�
 此时可让 $\{a,b\}$ 与 $\{c\}$ 共用最终一行，尽管它们的出邻居并不相同。
 
 \pg
-\section{正确性与分组界限}
-\subsection{正长度关系可以按端点签名共享}
+\subsection{正确性与分组界限}
+\subsubsection{正长度关系可以按端点签名共享}
 \lead{引理 1}若 $\sigs(s)=\sigs(s')$ 且 $\sigt(t)=\sigt(t')$，则对任意 $r\ge1$，
 $P_r(s,t)=P_r(s',t')$。
 
@@ -240,7 +250,7 @@ $P_r(s,t)=P_r(s',t')$。
 $(s,t)\Rightarrow(s',t)\Rightarrow(s',t')$。每次替换都不改变长度，
 反向交换两组端点即可得逆命题。替换后若产生重复顶点，游走仍然合法。\hfill$\square$
 
-\subsection{位传播不会多走或漏走}
+\subsubsection{位传播不会多走或漏走}
 \lead{定理 1}由式~\eqref{eq:init} 和式~\eqref{eq:step} 构造的位集对任意 $r\ge1$ 满足
 \[
  \sigt(t)\in D_r[\sigs(s)]\quad\Longleftrightarrow\quad P_r(s,t)=1 .
@@ -258,7 +268,7 @@ $(s,t)\Rightarrow(s',t)\Rightarrow(s',t')$。每次替换都不改变长度，
 最短距离，也不改变式~\eqref{eq:diag} 的同点真值，但可能改变 $P_k$ 的对角位。
 $k=0$ 时只比较原始编号即可，无需建表。本次实验驱动接受 $1\leq k<256$。
 
-\subsection{哪些行列已经不能再合并}
+\subsubsection{哪些行列已经不能再合并}
 \lead{命题 1}若完整保存正长度关系，且表示形式限定为
 $P_k(s,t)=M[f(s),g(t)]$，则同时合并相同行、相同列可使两个类数分别达到最小。
 
@@ -273,8 +283,8 @@ $k$-RPC 对压缩图的讨论\,\cite{li}要求同一顶点只有一个分组编�
 
 
 \pg
-\section{如何在有限工作区内构建索引}
-\subsection{按目标类分带，所有源类一起传播}
+\subsection{如何在有限工作区内构建索引}
+\subsubsection{按目标类分带，所有源类一起传播}
 记初始源类数为 $a$，初始目标类数为 $b$，包括空邻居类（若存在）。
 完整传播需要新旧两层位集。若直接分配 $a\times b$ 的两层表，常驻索引即使能压得很小，
 构建时也可能耗尽内存。我们把目标类编号切为若干宽度至多为 $W$ 的连续区间，每个区间称为一条带。
@@ -286,7 +296,7 @@ $k$-RPC 对压缩图的讨论\,\cite{li}要求同一顶点只有一个分组编�
 \textbf{只限制终点，不限制中间顶点。}对于任意 $J$，都使用完整的 $H(A)$，且新层只读旧层。
 若误把所有中间顶点也限制在带内，图~\ref{fig:toy} 中指向 $\{u,v\}$ 的条带就可能漏掉经过 $p,q$ 的路径。
 
-\subsection{第一遍找相同行，第二遍只存代表}
+\subsubsection{第一遍找相同行，第二遍只存代表}
 同一条带内的位串相同，不能保证整行相同。为避免保存尚未定型的长行，
 第一遍只保留行号与分组边界。令 $\Pi_i$ 为前 $i$ 条带都相同的行分组，$\Pi_0$ 只有一组。
 \begin{center}
@@ -315,8 +325,8 @@ $k$-RPC 对压缩图的讨论\,\cite{li}要求同一顶点只有一个分组编�
 就会把三跳的 $w$ 错记成两跳可达。分带减少的是列数，不能省掉层与层之间的隔离。
 
 \pg
-\section{存储布局与开销}
-\subsection{同一布尔关系的四种表示}
+\subsection{存储布局与开销}
+\subsubsection{同一布尔关系的四种表示}
 设最终保留 $r$ 行，字典布局另把相同列合并为 $c$ 列。查询先比较原编号，
 再用两张 32 位映射表取得行、列编号。以下各布局都精确保存正长度关系，区别在定位方式。
 \begin{center}
@@ -334,7 +344,7 @@ Sparse16 & 每行只存真值所在的有序列号，二分查找。行偏移占
 Inline 借鉴稀疏表和位图分块切换的思路\,\cite{roaring}。分组和字典中的哈希只用于找候选，
 相等都要比较实际内容。常数次定位也可能涉及多次访存，最小布局未必最快。
 
-\subsection{构建代价与容量限制}
+\subsubsection{构建代价与容量限制}
 令 $h=\sum_A|H(A)|$，$e=\sum_A|D_1[A]|$，$L=\ceil{b/W}$，$B=\ceil{b/64}$。
 在已排序邻接表上，以哈希分组在通常散列假设下期望用时 $O(n+m)$，
 代表邻接表按类编号排序去重至多另需 $O(m\log(n+1))$。每遍按带定位初始边，
@@ -354,8 +364,9 @@ $O(n+rB+p+b\ceil{r/1024})$。哈希冲突会增加比较时间，不影响结果
 最坏情况下 $r,b$ 均可达 $n$，稠密表仍需 $\Theta(n^2)$ 位。
 
 \pg
-\section{实验设计与正确性检验}
-\subsection{共同输入与工作负载}
+\section{Experiment：实验}
+\subsection{实验设计与正确性检验}
+\subsubsection{共同输入与工作负载}
 使用 SNAP 的三张有向图\,\cite{snap}，保留边方向，移除自环和重复边。
 Wiki-Vote 是用户投票网络，Gnutella31 是对等网络的一日快照，Email-EuAll 是邮件网络。
 表~\ref{tab:data} 中边数为实际输入；邮件网络原始 420\,045 条边中去掉 1\,089 条自环。
@@ -378,20 +389,20 @@ Wiki-Vote 是用户投票网络，Gnutella31 是对等网络的一日快照，Em
 \lead{跳数边界流}采样最短距离恰为 $k$ 和 $k+1$ 的点对，各占一半，
 每个源点每类至多取八个。后者虽可达，却必须回答假，能直接检验跳数限制。
 
-\subsection{如何判定正确}
+\subsubsection{如何判定正确}
 固定批次使用 BFS 标签，新流另用分层 BFS 标注，并用 Python 队列搜索抽核。三图九组有 270\,000 条固定批次记录（按图、$k$、点对去重后 269\,334 条）、90\,000 条均匀新请求、82\,018 条边界请求及 1\,152 条同点检查。Wiki-Vote 的 $k=6$ 只采得 2\,018 条平衡边界请求。
 
 穷举 $2^{12}=4\,096$ 种四点无自环有向图，对 $k=1,\dots,4$ 及全部有序点对检查 262\,144 个组合；再用 513 和 1\,051 点的含环图检验跨带、块尾和自环。
 自检及 88 个成功构建的图、预算、变体组合均无错误，另 2 个组合因超限拒建。
 
-\subsection{计时口径}
+\subsubsection{计时口径}
 Xeon Platinum 8573C 单核绑定，GCC 14.2，C++17，\texttt{-O3 -march=native}。 每组先校验答案。
 每轮随机排列批次，先预热再计时。每进程取 11 轮中位数，实图 $k=4$ 再取三个进程中位数，$k=2,6$ 各一进程。热批为六个批次中位数的均值。
 分块 P95 取边界流预热后单次遍历中每块至多 256 条的均摊值的第 95 百分位，不是单请求尾延迟。
 
 \pg
-\section{查询时间与常驻空间}
-\subsection{比较原则}
+\subsection{查询时间与常驻空间}
+\subsubsection{比较原则}
 每张图、每个 $k$ 均按\textbf{可构建且索引字节最少}原则选择 BSBI 布局，平局按变体名排序，不使用查询或时延。K-Reach 在同一 C++ 程序中重写，沿用种子 17 的极大匹配覆盖，逐行 BFS 构建。
 
 对照中，Hybrid 按行选择稀疏表或稠密编码，Dominance 增加支配剪枝，Hybrid16 优先采用 16 位稀疏列号，K-Dense 用每对两位的稠密核心表。
@@ -415,14 +426,14 @@ Xeon Platinum 8573C 单核绑定，GCC 14.2，C++17，\texttt{-O3 -march=native}
 \endgroup
 \smallnote{索引按逻辑数组计，K-Reach 包含覆盖点编号与映射，不计原图和分配器余量。}
 
-\subsection{换一批查询，优势还在吗}
+\subsubsection{换一批查询，优势还在吗}
 按表中图序，相对 Dominance，BSBI 在混合流上加速 $9.97$、$1.73$、$5.40$ 倍；换成不与固定批次重合的边界流，仍加速 $8.57$、$1.68$、$8.04$ 倍。
 
 但最小布局不是全局最优。在 Gnutella31 上，K-Dense 比 Sparse16 快，Hybrid16 的索引又小 3.33\,MiB。若选择 BSBI 的 Dense 则为 8.43\,ns、81.32\,MiB，时间和空间都低于 K-Dense。只与 Dominance 比较，会掩盖这种取舍。
 
 \pg
-\section{压缩来源与跳数敏感性}
-\subsection{哪些分组真正节省了空间}
+\subsection{压缩来源与跳数敏感性}
+\subsubsection{哪些分组真正节省了空间}
 表~\ref{tab:data} 显示，Wiki-Vote 的 4\,742 个源类在四跳时只需 2\,819 行，Gnutella31 则仅再合并一行。若某轮的完整正长度可达行相同，后续扩展仍相同；本实现统一在固定 $k$ 的结果上执行整行去重。
 \par\medskip
 \noindent\begin{minipage}{\linewidth}\centering
@@ -444,7 +455,7 @@ Xeon Platinum 8573C 单核绑定，GCC 14.2，C++17，\texttt{-O3 -march=native}
 在 Gnutella31 上，Inline 比 Sparse16 多用 1.14\,MiB，查询却从 107.11 降至 29.61\,ns。
 Email-EuAll 的 Sparse16 超过 256\,MiB 限额，Dict 只需 9.67\,MiB。
 
-\subsection{更换跳数上限}
+\subsubsection{更换跳数上限}
 增大 $k$ 不会减少可达对，却可能使更多行相等。每个 $k$ 独立构建并按最小字节选型。
 
 \begin{center}
@@ -460,8 +471,8 @@ Email-EuAll 的 Sparse16 超过 256\,MiB 限额，Dict 只需 9.67\,MiB。
 九组中 BSBI 均比 Dominance 快，八组索引更小。例外是 Email-EuAll 的 $k=2$，加速 $3.31$ 倍却多用 31.8\% 的空间。
 
 \pg
-\section{构建代价与压力测试}
-\subsection{查询要多频繁，预处理才值得}
+\subsection{构建代价与压力测试}
+\subsubsection{查询要多频繁，预处理才值得}
 令 $T$ 为建索引秒数，$q$ 为混合流每条均摊纳秒数。
 若 BSBI 查询更快，用 $T_B,q_B$ 指代 BSBI，$T_D,q_D$ 指代 Dominance，
 则补回构建时间差的最小请求量估计为
@@ -482,20 +493,20 @@ Email-EuAll 的 Sparse16 超过 256\,MiB 限额，Dict 只需 9.67\,MiB。
 已知布局时只建一次，对应 $N^*_{\text{单}}$。在新图上按字节选型时，用四种布局独立构建时间之和估算串行试建开销，得到 $N^*_{\text{全}}$。
 三图单布局构建都比 Dominance 快。若串行试建，Gnutella31 构建约需 1.67\,s，须约 1\,256 万次查询才能摊回额外时间。
 
-\subsection{签名不重复的对照图}
+\subsubsection{签名不重复的对照图}
 构造 $n=65\,537$ 的有向循环图，每点分别连到编号加 $1,33,177$ 后对 $n$ 取模的点。
 源、目标签名均不重复。$k=4$ 时三种步长的非负使用次数之和为 1 到 4，
 不同组合不会产生相同位移，故每行只有 $\binom{7}{3}-1=34$ 个真位。
 单层对齐位表需 512.51\,MiB。Sparse16 在这里须改用 32 位列号，索引为 9.25\,MiB；
 把输出限额收紧至 2\,MiB 时程序明确拒建。
 
-\subsection{缩窄条带能省多少内存}
+\subsubsection{缩窄条带能省多少内存}
 在这张图上，32\,MiB 限额将带宽从 2\,048 缩至 1\,792。再减至 512，
 双层表由 28 降至 8\,MiB，进程峰值由 64.17 降至 44.52\,MiB，
 而构建由 1.42 增至 1.89 秒。最终字节数不变。
 
 \pg
-\section{结论与适用范围}
+\section{Conclusion：结论与适用范围}
 对固定跳数的频繁查询，可以把“比对两端候选”改为“查找一格正长度答案”。
 起点和终点按邻居分别分组，使有限跳传播可以在较小的矩阵上计算；
 再按完整结果去重，使原本邻居不同的顶点也有机会共享存储。
@@ -514,6 +525,7 @@ Email-EuAll 的 Sparse16 超过 256\,MiB 限额，Dict 只需 9.67\,MiB。
 \small
 \renewcommand{\refname}{参考文献}
 \newcommand{\paper}[2]{\href{#1}{#2}}
+\phantomsection\addcontentsline{toc}{section}{参考文献}
 \begin{thebibliography}{9}\raggedright
 \setlength{\itemsep}{2.7pt}\setlength{\parskip}{0pt}
 \bibitem{kreach} J. Cheng, Z. Shang, H. Cheng, H. Wang, J. X. Yu.

@@ -169,7 +169,7 @@ def compile_report(tex):
         shutil.copyfile(HERE / 'report.tex', out / 'report.tex')
         (out / 'measurements.tex').write_text(tex, encoding='utf-8')
         cmd = [executable, '-interaction=nonstopmode', '-halt-on-error', '-no-shell-escape', 'report.tex']
-        for _ in range(2):
+        for _ in range(3):
             task = subprocess.run(cmd, cwd=out, capture_output=True)
             if task.returncode:
                 raise RuntimeError(task.stdout.decode('utf-8', 'replace')[-2400:])
@@ -179,8 +179,6 @@ def compile_report(tex):
         require(not errors, '\n'.join(errors))
         match = re.search(r'Output written on report.pdf \((\d+) pages?', log)
         require(match, 'No PDF generated')
-        if match.group(1) != '12':
-            print('Warning: pagination changed. Inspect the rendered PDF before submission.')
         shutil.copyfile(out / 'report.pdf', HERE / 'report.pdf')
         shutil.copyfile(out / 'measurements.tex', HERE / 'measurements.tex')
         print(f"report.pdf: {match.group(1)} pages; no overfull boxes or unresolved references.")

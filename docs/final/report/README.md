@@ -4,9 +4,10 @@
 
 [阅读 PDF](report.pdf) · [LaTeX 正文](report.tex) · [结果表源文件](measurements.tex) · [冻结实验](../results/summary.json)
 
-- 第 1–4 节从问题定义出发，给出可执行的递推式、七点示例、零跳反例和正长度关系的精确性证明。
-- 第 5–6 节说明如何按目标分带、按前缀细分、选取输出编码，并区分位集工作区和进程峰值。
-- 第 7–10 节给出工作负载、对照、跳数敏感性、构建开销和不利图上的压力测试。第 11 节讨论适用范围。
+- **Problem**：定义精确的固定跳数可达性查询，说明顶点覆盖方法的在线枚举开销。
+- **Method**：给出起终点分组、位图递推、正确性证明、分带构建与存储布局。
+- **Experiment**：给出工作负载、三张图的行列压缩、同机对照和压力测试。
+- **Conclusion**：总结适用条件和局限。
 
 ## 复核与编译
 
@@ -18,8 +19,8 @@ python build.py
 ```
 
 脚本核对 [校验文件](../results/checksums.sha256)、汇总和压缩的原始运行记录，复核查询数、错误计数和最小字节选择，重新计算表格、消融图及摊回阈值。
-第二条命令会在临时目录内用 XeLaTeX 编译两遍，检查缺字、越界与未解析引用，然后更新 PDF 和 `measurements.tex`。
-如需独立编辑，只复制 `report.tex` 和 `measurements.tex` 即可手工运行 `xelatex report.tex` 两遍。
+第二条命令会在临时目录内用 XeLaTeX 编译三遍，检查缺字、越界与未解析引用，然后更新 PDF 和 `measurements.tex`。
+如需独立编辑，只复制 `report.tex` 和 `measurements.tex` 即可手工运行 `xelatex report.tex` 三遍。
 
 推荐 TeX Live 2024 或更高版本（XeLaTeX、ctex/xeCJK、TikZ、booktabs、tabularx、multirow、caption、fancyhdr、hyperref、bookmark、fduthesis）及 Noto Serif CJK SC、Noto Sans CJK SC、Liberation Serif/Sans。
 默认从 TeX 搜索路径加载 [fduthesis](https://ctan.org/pkg/fduthesis) 提供的 `fudan-name.pdf` 校名字样；缺少时使用文字排版。若系统未装 Noto CJK，正文回退到 Fandol。更换字体后请复查分页。
