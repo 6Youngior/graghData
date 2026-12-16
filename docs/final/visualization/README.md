@@ -2,7 +2,9 @@
 
 临时换了教室，离上课只够转发两轮。先告诉 **a** 或 **c**，谁能让 **u** 及时收到通知？
 
-[观看 58 秒动画](bsbi.mp4) · [下载交互演示](index.html) · [查看期末材料](../)
+[观看 BSBI 方法短片（3:26）](bsbi.mp4) · [下载交互演示](index.html) · [查看期末材料](../)
+
+短片演示逐跳合并重复行列，并对照三张图的实测索引大小和查询耗时。下方是独立的七点图交互演示。
 
 ![起点 a 和 b 共用一行，终点 u 和 v 共用一列。三跳内从 a 可以到达 u。](preview.png)
 
@@ -26,12 +28,12 @@ BSBI 把出邻居相同的起点分到同一行，把入邻居相同的终点分
 | a → a | 是 | 是 | 起终点相同 |
 | a → b | 否 | 否 | b 没有入边 |
 
-动画把全零的目标列 `{a,b,c}` 略去，交互版保留完整的 5 行 × 4 列。这里演示的是算法原理，运行时间与空间开销见[实验结果](../results/)。
+七点图动画把全零的目标列 `{a,b,c}` 略去，交互版保留完整的 5 行 × 4 列。这里演示的是算法原理，运行时间与空间开销见[实验结果](../results/)。
 
-## 动画源码
+## 七点图动画
 
-[animation.html](animation.html) 包含短片的完整 Canvas 时间轴。用浏览器打开即可播放，单击画面或按空格暂停、继续；播完后可单击重播。动画以固定时间函数逐帧绘制，MP4 适合直接投影。
+[animation.html](animation.html) 是七点图的早期动画，与上方的 3:26 方法短片不同。用浏览器打开即可播放，单击画面或按空格暂停、继续；播完后可单击重播。动画以固定时间函数逐帧绘制。
 
 ## 设计参考
 
-分镜和交互参考 [Vibe 知识大赏](https://maker.tuxutool.com/vibe-knowledge)、[vibe-knowledge](https://github.com/worlds3/vibe-knowledge/blob/main/skill/vibe-knowledge/SKILL.md) 的叙事与逐帧渲染思路，以及 [VisuAlgo](https://visualgo.net/en/dfsbfs) 的图算法分步交互。动画与交互图均围绕本项目的七点图重新绘制。
+七点图的分镜和交互参考 [Vibe 知识大赏](https://maker.tuxutool.com/vibe-knowledge)、[vibe-knowledge](https://github.com/worlds3/vibe-knowledge/blob/main/skill/vibe-knowledge/SKILL.md) 的叙事与逐帧渲染思路，以及 [VisuAlgo](https://visualgo.net/en/dfsbfs) 的图算法分步交互。动画与交互图均围绕本项目的七点图重新绘制。
