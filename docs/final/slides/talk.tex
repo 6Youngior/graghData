@@ -2,7 +2,7 @@
 % Final course talk; original sonnyhcl/beamerthemefdu in vendor-fdu/ (Apache-2.0).
 \documentclass[aspectratio=169,12pt,fontset=none]{ctexbeamer}
 \usepackage{lmodern,fontspec,amsmath,amssymb,booktabs,array,tabularx,graphicx,tikz}
-% Build with Liberation/Noto where available. Windows can use Arial/YaHei.
+% Prefer Liberation/Noto; use the Windows equivalents when installed.
 \IfFontExistsTF{Liberation Sans}{\setsansfont{Liberation Sans}\setmainfont{Liberation Sans}}{%
   \IfFontExistsTF{Arial}{\setsansfont{Arial}\setmainfont{Arial}}%
   {\setsansfont{TeX Gyre Heros}\setmainfont{TeX Gyre Heros}}}
@@ -12,7 +12,7 @@
   {\setCJKmainfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
    \setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
    \setCJKmonofont{FandolHei-Regular.otf}}}
-\usetikzlibrary{arrows.meta,positioning,calc,backgrounds,fit}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds,fit,matrix,shapes.geometric}
 \makeatletter\def\input@path{{../../slides/vendor-fdu/}}\makeatother
 \usetheme{fdu}
 \usefonttheme{professionalfonts}
@@ -48,33 +48,33 @@
 \setbeamerfont{author}{size=\normalsize}
 \setbeamerfont{institute}{size=\footnotesize}
 \setbeamerfont{date}{size=\footnotesize}
-\setbeamersize{text margin left=8mm,text margin right=8mm}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
 \setbeamertemplate{navigation symbols}{}
 \setlength{\parskip}{.15em}
 \newcommand{\T}[1]{{\color{Teal}\bfseries #1}}
 \renewcommand{\arraystretch}{1.22}
 
-% The FDU template resolves resources/fudan and resources/background
-% through the shared midterm assets in docs/slides/.
+
+\definecolor{Water}{HTML}{E7F4F2}
+\definecolor{InkBlue}{HTML}{E9F2FA}
+\definecolor{Amber}{HTML}{99600B}
+\definecolor{PaleAmber}{HTML}{FCF3E2}
+\newcommand{\smt}{\fontsize{10.5}{14}\selectfont}
+\newcommand{\footdata}[1]{\par\vspace{2.5mm}{\fontsize{8.3}{11}\selectfont\color{Muted}#1\par}}
+\newcommand{\keypoint}[1]{\textcolor{FBlue}{\textbf{#1}}}
+\newcommand{\faint}[1]{\textcolor{Muted}{#1}}
+\newcommand{\lead}[1]{\par{\color{FBlue}\bfseries #1}\par\vspace{1.4mm}}
+\newcommand{\bigval}[1]{{\fontsize{29}{33}\selectfont\color{Teal}\bfseries #1}}
+\newcommand{\linefocus}[1]{\par\vspace{3mm}{\color{FBlue}\bfseries #1}\par}
+\newcommand{\stepdot}[1]{\tikz[baseline=(n.base)]\node[fill=Navy,circle,text=white,inner sep=0pt,minimum size=4.2mm,font=\sffamily\bfseries\scriptsize](n){#1};}
 \input{metrics.tex}
 \input{figures.tex}
-\newcommand{\lead}[1]{{\color{FBlue}\bfseries #1}\par\vspace{1.2mm}}
-\newcommand{\smalltext}{\fontsize{10.6}{14.3}\selectfont}
-\newcommand{\detail}{\fontsize{9.6}{12.2}\selectfont}
-\newcommand{\aside}[1]{\par\vspace{2.5mm}{\smalltext\color{Muted}#1\par}}
-\newcommand{\demo}[1]{\par\vspace{3mm}{\color{FBlue}\bfseries #1\par}}
-\newcommand{\Q}[2]{Q_k(#1,#2)}
-\newcommand{\bsbi}{\textsf{BSBI}}
-\newcommand{\rowlabel}[1]{\textcolor{FBlue}{\textbf{#1}}}
-\newcommand{\bzero}{\textcolor{Muted}{0}}
-\newcommand{\bone}{\textcolor{Teal}{\textbf{1}}}
-\newcommand{\src}[2]{\href{#1}{\textcolor{FBlue}{#2}}}
-\title[K-hop 可达性查询]{固定 \texorpdfstring{$k$}{k} 的精确可达性查询}
+\title[$k$ 跳可达性查询]{固定 \texorpdfstring{$k$}{k} 的精确可达性查询}
 \subtitle{固定预算双向签名位索引（BSBI）}
 \author[第十三组]{第十三组}
 \institute[]{《图数据管理与挖掘》课程期末汇报}
 \date[]{}
-\hypersetup{pdftitle={固定 k 的精确可达性查询：固定预算双向签名位索引（BSBI）},pdfauthor={第十三组},pdfsubject={图数据管理与挖掘课程期末汇报},colorlinks=true,urlcolor=FBlue,linkcolor=white}
+\hypersetup{pdftitle={固定 k 的精确可达性查询},pdfauthor={第十三组},pdfsubject={图数据管理与挖掘课程期末汇报},colorlinks=true,urlcolor=FBlue,linkcolor=white}
 \begin{document}
 \begin{frame}
 \titlepage
@@ -82,6 +82,5 @@
 \input{problem.tex}
 \input{method.tex}
 \input{evaluation.tex}
-\appendix
-\input{backup.tex}
+\input{conclusion.tex}
 \end{document}

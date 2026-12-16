@@ -1,48 +1,67 @@
-\section{问题与动机}
+\section{Problem}
 
-\begin{frame}{最多走三条边，能从 $s$ 到达 $t$ 吗？}
-对静态无权有向图，先固定跳数上限 $k$，再反复查询不同点对。
-\par\vspace{4mm}
+\begin{frame}{临时换教室，两轮内怎么通知到 $u$？}
+教室临时更换。先告诉 $a$ 或 $c$，每轮由知情者沿箭头转告。\\
+$a\to p$ 表示 $a$ 能直接联系 $p$。
+\par\vspace{2.1mm}
 \begin{columns}[c,onlytextwidth]
-\column{.55\textwidth}\centering
-\resizebox{\linewidth}{!}{\CycleGraph{0}}
-\par\vspace{2mm}最短路径为 $\color{Teal}s\to a\to b\to t$。
-\column{.405\textwidth}
-\lead{判定条件}
-$Q_k(s,t)=[d_G(s,t)\le k]$\par\vspace{2.5mm}
-\begin{tabular}{@{}ll@{}}
-$k=2$ & 不可达\\[.6mm]
-$k=3$ & \T{可达}\\
-\end{tabular}
-\par\vspace{2.5mm}
-同一点走零步就能到达。
+\column{.64\textwidth}
+\centering\resizebox{\linewidth}{!}{\seven{4}}
+\par\vspace{1mm}\smt
+\textcolor{FBlue}{$a\to p\to q\to u$}\qquad\textcolor{Teal}{$c\to q\to u$}
+\column{.31\textwidth}
+\lead{两轮后，$u$ 收到吗？}
+\tikz[baseline=(n.base)]\node[inner sep=2mm,fill=PaleAmber,text=Amber,anchor=base west,font=\large\bfseries](n){从 $a$ 出发：否};
+\par\vspace{2.7mm}
+\tikz[baseline=(n.base)]\node[inner sep=2mm,fill=Water,text=Teal,anchor=base west,font=\large\bfseries](n){从 $c$ 出发：是};
 \end{columns}
-\demo{从 $s$ 出发和从 $c$ 出发，第一步都只能走到 $a$。}
+\par\vspace{2mm}{\smt\color{Navy}固定最多转告 $k$ 轮，反复判断谁能收到消息。这就是固定 $k$ 的可达性查询。}
 \end{frame}
 
-\begin{frame}{期中的边界剪枝为什么在两张图上几乎无效？}
-\begin{columns}[T,onlytextwidth]
-\column{.48\textwidth}
-\lead{K-Reach 的核心点对}
-\smalltext
-若不同的 $s,t$ 都在顶点覆盖外，首跳的终点 $u$ 和末跳的起点 $v$ 都在覆盖内。
-\[
-    s\to u\ \underbrace{\leadsto}_{\le k-2}\ v\to t
-\]
-核心表能判断 $d(u,v)\le k-2$，但查询可能需要尝试全部邻居组合。
-\column{.48\textwidth}
-\lead{期中实验，$k=4$}
-{\smalltext
-\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.35}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
-\toprule
-有向图 & 查表减少 & 加速比\\\midrule
-Wiki-Vote & 24.1\% & $1.28\times$\\
-Gnutella31 & 0.1\% & $0.99\times$\\
-Email-EuAll & 3.1\% & $1.01\times$\\\bottomrule
-\end{tabular*}\par\vspace{1.8mm}
-可达集合有包含关系时才能剪枝。候选删得少，查表次数几乎不变。}
+\begin{frame}{K-Reach 仍要检查两端的邻居组合}
+查询 $c\to u$，取 $k=2$。两端各用一跳进入核心，核心表只需判断剩余的零跳。
+\par\vspace{4mm}
+\begin{columns}[c,onlytextwidth]
+\column{.56\textwidth}
+\centering\resizebox{\linewidth}{!}{\seven{2}}
+\par\smt
+每条边至少一端在核心覆盖 $\{p,q\}$ 中。
+\column{.39\textwidth}
+\lead{从 $\{p,q\}$ 到 $\{q\}$}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[anchor=west,text=Navy] at (1,0) {$p\to q$};
+  \node[anchor=east,text=Amber,font=\bfseries] at (46,0) {零跳不通};
+  \draw[Line] (0,-4)--(46,-4);
+  \node[anchor=west,text=Navy] at (1,-10) {$q\to q$};
+  \node[anchor=east,text=Teal,font=\bfseries] at (46,-10) {零跳可达};
+  \draw[Line] (0,-14)--(46,-14);
+\end{tikzpicture}
 \end{columns}
-\aside{来源：Cheng 等，PVLDB 2012。期中在同一编码下按批配对，取加速比的几何均值。}
-\demo{这次直接预计算一类起点到一类终点的答案。}
+\linefocus{当两端在覆盖外且均有多个候选，最坏要检查它们的组合。}
+\footdata{两次查表仅说明机制。示例先查 $p$ 再查 $q$，实际查询可在首个命中时结束。K-Reach：Cheng 等，PVLDB 2012。}
+\end{frame}
+
+\begin{frame}{期中剪枝只在 Wiki-Vote 上明显提速}
+原有方法用可达集合的包含关系删候选。相同编码下，$k=4$ 的对比为：
+\par\vspace{3mm}
+\centering
+\begin{tikzpicture}[x=10mm,y=10mm]
+ \node[anchor=west,text=Muted,font=\smt] at (0,2.76) {核心探测次数降幅};
+ \node[anchor=east,text=Muted,font=\smt] at (10.03,2.76) {查询加速比};
+ \draw[Line] (0,-.43)--(0,2.45);
+ \foreach \y/\label/\value/\ratio/\tone in {2.05/Wiki-Vote/24.1/1.28/Teal,1.05/Gnutella31/.1/.99/Edge,.05/Email-EuAll/3.1/1.01/Edge}{
+  \pgfmathsetmacro{\w}{7*\value/24.1}
+  \node[anchor=east,text=Navy,font=\smt] at (-.14,\y) {\label};
+  \fill[\tone] (0,\y-.18) rectangle (\w,\y+.18);
+  \ifdim \value pt<1pt
+     \node[anchor=west,font=\smt,text=Navy] at (\w+.06,\y) {0.1\%};
+  \else
+     \node[anchor=west,font=\smt,text=Navy] at (\w+.06,\y) {\value\%};
+  \fi
+  \node[anchor=east,font=\bfseries,text=Navy] at (10.03,\y) {\pgfmathprintnumber[fixed,precision=2,fixed zerofill]{\ratio}$\times$};
+ }
+\end{tikzpicture}
+\par\raggedright
+\linefocus{期末改进：在建表时算好两类端点之间的答案。}
+\footdata{数据来自期中实验，按查询批次配对取加速比的几何均值，不与期末绝对耗时直接比较。}
 \end{frame}

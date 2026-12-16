@@ -1,120 +1,122 @@
-\section{实验结果}
+\section{Experiment}
+\newcommand{\spacelog}[1]{5.16*ln(#1/10)/ln(18)}
+\newcommand{\timey}[1]{#1/50}
 
-\begin{frame}{三张图上，如何公平比较查询效率？}
+\begin{frame}{三张图，同一程序，同一批点对}
 \begin{columns}[T,onlytextwidth]
-  \column{.477\textwidth}
-  \lead{三张 SNAP 有向图}
-  {\smalltext\setlength{\tabcolsep}{2.6pt}
-  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
-  \toprule
-  数据集 & 顶点数 & 有向边数\\\midrule
-  Wiki-Vote & 7,115 & 103,689\\
-  Gnutella31 & 62,586 & 147,892\\
-  Email-EuAll & 265,214 & 418,956\\\bottomrule
-  \end{tabular*}}
-  \par\vspace{2mm}\smalltext
-  主实验 $k=4$。基线为 Hybrid 加剪枝。BSBI 按部署字节数选最小可行布局。
-  \column{.482\textwidth}
-  \lead{三种查询负载}
-  \smalltext
-  \textbf{打乱重放：}把原来的六批共 3 万条查询混合，再打乱顺序。
-  \par\vspace{2.0mm}
-  \textbf{均匀采样：}起点有出边、终点有入边，从中均匀抽取 1 万对。
-  \par\vspace{2.0mm}
-  \textbf{阈值附近：}最短距离为 $k$ 和 $k+1$ 的点对各取 5 千对。
+\column{.495\textwidth}
+\lead{三张真实有向图}
+{\smt\renewcommand{\arraystretch}{1.4}\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+SNAP 数据 & 顶点 & 有向边\\\midrule
+Wiki-Vote & 7,115 & 103,689\\
+Gnutella31 & 62,586 & 147,892\\
+Email-EuAll & 265,214 & 418,956\\\bottomrule
+\end{tabular*}}
+\par\vspace{3mm}\smt
+主实验 $k=4$。同一 C++ 程序比较期中 Hybrid 加剪枝与 BSBI。
+\column{.455\textwidth}
+\lead{每张图的查询构成}
+\begin{tikzpicture}[x=10mm,y=10mm]
+ \node[anchor=west,text=Navy,font=\smt] at (0,2.95) {打乱期中查询};
+ \fill[FBlue] (0,2.25) rectangle (4.25,2.62);
+ \node[anchor=west,text=white,font=\smt\bfseries] at (.08,2.43) {30,000 条};
+ \node[anchor=west,text=Navy,font=\smt] at (0,1.94) {均匀抽取新点对};
+ \fill[Teal] (0,1.23) rectangle (1.416,1.60);
+ \node[anchor=west,text=Teal,font=\smt] at (1.49,1.415) {10,000 条};
+ \node[anchor=west,text=Navy,font=\smt] at (0,.92) {$d=k$ 或 $k+1$ 的新点对};
+ \fill[Teal] (0,.20) rectangle (1.416,.57);
+ \node[anchor=west,text=Teal,font=\smt] at (1.49,.385) {各 5,000 条};
+\end{tikzpicture}
 \end{columns}
-\par\vspace{3.3mm}
-\smalltext
-\textbf{计时：}\ProtocolDesc 。先对每批的平均耗时取中位数，再跨进程取中位数。
-\demo{\VerifiedCount}
+\linefocus{$k=4$ 共核对 \CheckedCount{} 条查询，答案与 BFS 全部一致。}
+\footdata{含 384 条同点查询。两组新点对与原查询不重叠。热态单线程，每配置 3 个进程，各测 11 轮，取两层中位数。}
 \end{frame}
 
-% Bars use a common zero and scale across all three graphs. Units: ns / query.
-\newcommand{\TimingPair}[5]{%
-  \node[anchor=east,text=Navy,font=\smalltext] at (-.18,#1) {#2};
-  \pgfmathsetmacro{\barfirst}{7.30*(#3/\MainMax)}
-  \pgfmathsetmacro{\barsecond}{7.30*(#4/\MainMax)}
-  \fill[Muted] (0,#1+.038) rectangle (\barfirst,#1+.346);
-  \fill[Teal] (0,#1-.346) rectangle (\barsecond,#1-.038);
-  \node[anchor=west,text=Navy,font=\detail] at (\barfirst,#1+.192) {#3};
-  \node[anchor=west,text=Teal,font=\bfseries\detail] at (\barsecond,#1-.192) {#4};
-  \node[anchor=east,text=Teal,font=\bfseries] at (10.75,#1) {#5$\times$};
-}
-\begin{frame}{打乱 3 万条查询后，平均每条要多久？}
-\smalltext
-$k=4$，单位：纳秒/条。\textcolor{Muted}{\textbf{灰色：\MainComp}}，\T{绿色：BSBI}。越短越快。
-\par\vspace{2mm}
+\begin{frame}{打乱 3 万条后，查询加速 \SpeedLow{} 至 \SpeedHigh{} 倍}
+\noindent{\smt $k=4$，纳秒/条（越短越好）\qquad \barlegend{Hybrid 加剪枝}{BSBI}}
+\par\vspace{2.2mm}
 \centering
-\begin{tikzpicture}[x=10mm,y=10mm]
-  \draw[Edge,thin] (0,-.48)--(0,2.85);
-  \node[text=Muted,anchor=east,font=\detail] at (10.75,2.94) {加速比};
-  \TimingPair{2.3}{Wiki-Vote}{\ProbeA}{\ProbeB}{\SpeedA}
-  \TimingPair{1.15}{Gnutella31}{\ProbeC}{\ProbeD}{\SpeedB}
-  \TimingPair{0}{Email-EuAll}{\ProbeE}{\ProbeF}{\SpeedC}
+\begin{tikzpicture}[x=9.9mm,y=10mm]
+ \draw[Line,line width=.8pt] (0,-.52)--(0,2.93);
+ \node[anchor=east,text=Muted,font=\smt] at (9.76,2.93) {加速比};
+ \barpair{2.24}{Wiki-Vote}{\TimeOldA}{\TimeNewA}{\SpeedA$\times$}{\TimeAxis}
+ \barpair{1.10}{Gnutella31}{\TimeOldB}{\TimeNewB}{\SpeedB$\times$}{\TimeAxis}
+ \barpair{-.04}{Email-EuAll}{\TimeOldC}{\TimeNewC}{\SpeedC$\times$}{\TimeAxis}
 \end{tikzpicture}
 \par\raggedright
-\smalltext
-\demo{\MainFinding}
-\par\vspace{1.3mm}
-\LayoutChoice\par\DenseLimit
+\linefocus{换成跳数上限附近的新点对，加速比为 \FrontLow{} 至 \FrontHigh{} 倍。}
+\footdata{每批平均耗时的中位数，含两端映射和查表，不是单条请求的响应时间。BSBI 按部署字节数选布局。}
 \end{frame}
 
-\begin{frame}{换成新点对，接近跳数上限时还快吗？}
-\smalltext
-$k=4$，单位：纳秒/条。基线为\MainComp，加速比为基线用时除以 BSBI 用时。
-\par\vspace{3.5mm}
-{\renewcommand{\arraystretch}{1.28}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrr rrr@{}}
-\toprule
- & \multicolumn{3}{c}{均匀采样} & \multicolumn{3}{c}{阈值附近}\\
-\cmidrule(lr){2-4}\cmidrule(l){5-7}
-图 & 基线 & BSBI & 加速比 & 基线 & BSBI & 加速比\\
-\midrule
-\HardA\HardB\HardC
-\bottomrule
-\end{tabular*}}
-\par\vspace{3mm}
-\lead{\AltFinding}
-\smalltext
-\UniformFinding
-\end{frame}
-
-\begin{frame}{索引占多大空间，构建要多久？}
-\smalltext
-$k=4$。对比同一份图上的\MainComp{} 和 BSBI。索引大小与进程峰值分别统计。
-\par\vspace{2.7mm}
-{\renewcommand{\arraystretch}{1.24}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrr rrr@{}}
-\toprule
- & \multicolumn{2}{c}{索引 / MiB} & \multicolumn{2}{c}{构建 / 秒} & \multicolumn{2}{c}{峰值 / MiB}\\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
-图 & 基线 & BSBI & 基线 & BSBI & 基线 & BSBI\\
-\midrule
-\CostA\CostB\CostC
-\bottomrule
-\end{tabular*}}
-\par\vspace{3mm}
-\lead{\CostFinding}
-\Caveat
-\end{frame}
-
-\begin{frame}{什么时候值得预计算点对答案？}
-\begin{columns}[c,onlytextwidth]
-\column{.365\textwidth}\centering
-\resizebox{\linewidth}{!}{\CycleGraph{0}}
-\par\vspace{3mm}
-\smalltext
-同类起点共享第一步，\\
-同类终点共享最后一步。\\
-零步单独判断。
-\column{.593\textwidth}
-\lead{固定跳数，重复查询}\smalltext
-\MainConclusion
-\par\vspace{2mm}
-\lead{图或跳数上限经常变化}
-需要重新构建。只查少量点对时，可直接做限深广度优先搜索。
+\begin{frame}{三图索引缩小，Email-EuAll 建表也更快}
+\begin{columns}[T,onlytextwidth]
+\column{.62\textwidth}
+{\smt 部署空间（MiB）\quad \barlegend{剪枝基线}{BSBI}}
+\par\vspace{1.6mm}
+\centering
+\begin{tikzpicture}[x=7.45mm,y=10.2mm]
+ \draw[Line,line width=.8pt] (0,-.38)--(0,2.88);
+ \barpair{2.30}{Wiki-Vote}{\SpaceOldA}{\SpaceNewA}{}{\SpaceAxis}
+ \barpair{1.18}{Gnutella31}{\SpaceOldB}{\SpaceNewB}{}{\SpaceAxis}
+ \barpair{.06}{Email-EuAll}{\SpaceOldC}{\SpaceNewC}{}{\SpaceAxis}
+\end{tikzpicture}
+\column{.32\textwidth}
+\lead{Email-EuAll 构建}
+\textbf{用时}\par
+{\large \BuildOldC{} s \(\to\) \T{\BuildNewC{} s}}\par
+\vspace{3.2mm}
+\textbf{进程峰值}\par
+{\large \RssOldC{} MiB}\par
+{\large \(\downarrow\) \T{\RssNewC{} MiB}}
 \end{columns}
-\par\vspace{4mm}
-\smalltext
-\textbf{空间限制：}若答案行各异、块也难以复用，保存全部答案仍可能占用平方级空间。
+\linefocus{Email-EuAll 从 \NEmail{} 个起点压至 \RowsEmail{} 种结果行。}
+\footdata{仅计构建选定布局的时间，不计读图、生成顶点覆盖。常驻内存峰值含输入图和构建工作区。}
+\end{frame}
+
+\begin{frame}{Gnutella31 上，最省空间与最快是两种取舍}
+\framesubtitle{$k=4$，重放同一批查询。横轴为部署空间（对数刻度），左下更好。}
+\par\vspace{2.2mm}
+\begin{columns}[c,onlytextwidth]
+\column{.61\textwidth}
+\centering
+\begin{tikzpicture}[x=10mm,y=10mm]
+ \foreach \val in {0,50,100,150}{
+   \pgfmathsetmacro{\y}{\timey{\val}}
+   \draw[Line,line width=.45pt] (0,\y)--(5.20,\y);
+   \node[anchor=east,font=\scriptsize,text=Muted] at (-.04,\y) {\val};
+ }
+ \node[anchor=west,font=\scriptsize,text=Muted] at (0,3.56) {纳秒/条};
+ \foreach \m in {10,20,40,80,160}{
+   \pgfmathsetmacro{\x}{\spacelog{\m}}
+   \draw[Line,line width=.45pt] (\x,0)--(\x,3.34);
+   \node[anchor=north,text=Muted,font=\scriptsize] at (\x,-.07) {\m};
+ }
+ \node[anchor=west,text=Muted,font=\scriptsize] at (5.12,-.11) {MiB};
+ \coordinate (n) at ({\spacelog{\NarrowSpace}},{\timey{\NarrowTime}});
+ \coordinate (s) at ({\spacelog{\SparseSpace}},{\timey{\SparseTime}});
+ \coordinate (inl) at ({\spacelog{\InlSpace}},{\timey{\InlTime}});
+ \coordinate (d) at ({\spacelog{\KDenseSpace}},{\timey{\KDenseTime}});
+ \draw[Edge,line width=.9pt] (0,0)--(5.2,0);
+ \draw[Edge,line width=.9pt] (0,0)--(0,3.40);
+ \draw[Edge,densely dotted] (n)--(s)--(inl);
+ \fill[Muted] (n) circle (2.4pt);
+ \node[anchor=west,font=\scriptsize,text=Navy] at ($(n)+(.13,.12)$) {Hybrid16};
+ \fill[Teal] (s) circle (3.0pt);
+ \node[anchor=west,font=\scriptsize\bfseries,text=Teal] at ($(s)+(.13,.10)$) {BSBI Sparse16};
+ \fill[Teal] (inl) circle (3.0pt);
+ \node[anchor=west,font=\scriptsize\bfseries,text=Teal] at ($(inl)+(.13,.10)$) {BSBI Inline};
+ \fill[Muted] (d) circle (2.4pt);
+ \node[anchor=south east,font=\scriptsize,text=Navy] at ($(d)+(.05,.17)$) {K-Dense};
+\end{tikzpicture}
+\column{.34\textwidth}
+\lead{只求更小}
+\smt 旧 Hybrid16 用 \NarrowSpace{} MiB，小于主表 Sparse16 的 \SparseSpace{} MiB。
+\par\vspace{2.2mm}
+\lead{相近的查询耗时}
+BSBI Inline \InlTime{} 纳秒、\InlSpace{} MiB。\par
+K-Dense \KDenseTime{} 纳秒、\KDenseSpace{} MiB。
+\end{columns}
+\footdata{图中只展示四个工作点，完整对照见报告。主表选最小的可建成 BSBI 布局，不按测试耗时选。}
 \end{frame}

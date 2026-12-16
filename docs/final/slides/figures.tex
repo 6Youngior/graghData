@@ -1,28 +1,91 @@
-% Shared five-vertex example; its geometry stays fixed as the two ends change.
+% Styles and drawings for the one consistent seven-vertex example.
+% Node coordinates match report.tex. Paths are illustrative, never benchmark data.
 \tikzset{
-  vertex/.style={circle,draw=FBlue,fill=white,line width=.8pt,inner sep=0pt,
-                 minimum size=8mm,text=Navy,font=\large},
-  query/.style={vertex,fill=FBlue!10,draw=FBlue,line width=1.35pt},
-  walk/.style={-{Stealth[length=2.6mm,width=2.0mm]},line width=.95pt,draw=Edge},
-  used/.style={walk,draw=Teal,line width=1.6pt}
+  dv/.style={circle,minimum size=6.7mm,inner sep=0pt,draw=Edge,fill=white,text=Navy,line width=.62pt,font=\large},
+  active/.style={line width=1.13pt,draw=Teal,fill=Water,text=Teal},
+  incoming/.style={line width=1.13pt,draw=FBlue,fill=InkBlue,text=FBlue},
+  core/.style={line width=1.0pt,draw=Gold,fill=PaleAmber,text=Navy},
+  edge/.style={-{Stealth[length=2.35mm,width=1.7mm]},draw=Edge,line width=.64pt,shorten >=1.0pt,shorten <=.4pt},
+  first/.style={edge,draw=Teal,line width=1.2pt},
+  last/.style={edge,draw=FBlue,line width=1.2pt},
+  enddot/.style={circle,fill=Teal,text=white,font=\scriptsize\bfseries,inner sep=0pt,minimum size=4.5mm},
+  pathnum/.style={inner sep=1pt,font=\scriptsize\bfseries,text=Teal,fill=white},
 }
-% #1=0 shows s->t, 1 highlights the two shared classes, 2 shows the cycle.
-\newcommand{\CycleGraph}[1]{%
-\begin{tikzpicture}[x=10mm,y=10mm]
-  \node[query] (s) at (0,0) {$s$};
-  \node[vertex](a) at (1.95,0) {$a$};
-  \node[vertex](b) at (4.05,0) {$b$};
-  \node[query] (t) at (6,0) {$t$};
-  \ifnum#1=0\node[vertex](c) at (3,1.95) {$c$};
-  \else\node[query](c) at (3,1.95) {$c$};\fi
-  \ifcase#1
-    \draw[walk] (b)--(c); \draw[walk] (c)--(a);
-    \draw[used] (s)--(a); \draw[used] (a)--(b); \draw[used] (b)--(t);
-  \or
-    \draw[used] (s)--(a); \draw[used] (c)--(a); \draw[walk] (a)--(b);
-    \draw[used,draw=FBlue] (b)--(t); \draw[used,draw=FBlue] (b)--(c);
+\newcommand{\seven}[1]{%
+\begin{tikzpicture}[x=9.5mm,y=9.5mm]
+  \path[use as bounding box] (-.56,-1.95) rectangle (7.76,1.92);
+  \node[dv] (a) at (0,1.49) {$a$};
+  \node[dv] (b) at (0,.01) {$b$};
+  \node[dv] (c) at (0,-1.45) {$c$};
+  \node[dv] (p) at (2.40,.38) {$p$};
+  \node[dv] (q) at (4.85,.38) {$q$};
+  \node[dv] (u) at (7.16,1.26) {$u$};
+  \node[dv] (v) at (7.16,-.55) {$v$};
+  \ifnum#1=4
+    \node[dv,incoming] at (a) {$a$};
+    \node[dv,active] at (c) {$c$};
+    \node[dv,active] at (u) {$u$};
+    \draw[last] (a)--(p);\draw[edge] (b)--(p);\draw[edge] (c)--(p);
+    \draw[first] (c) to[bend right=17] (q);
+    \draw[last] (p)--(q);\draw[first] (q)--(u);\draw[edge] (q)--(v);
+  \else\ifnum#1=1
+    \node[dv,active] at (a) {$a$};\node[dv,active] at (u) {$u$};
+    \draw[first] (a)--node[pathnum,above right] {$1$}(p);
+    \draw[edge] (b)--(p);
+    \draw[edge] (c)--(p);
+    \draw[edge] (c) to[bend right=17] (q);
+    \draw[first] (p)--node[pathnum,above,yshift=1pt] {$2$}(q);
+    \draw[first] (q)--node[pathnum,above left] {$3$}(u);
+    \draw[edge] (q)--(v);
+  \else\ifnum#1=2
+    \node[dv,active] at (c) {$c$};
+    \node[dv,core] at (p) {$p$};\node[dv,core] at (q) {$q$};
+    \node[dv,incoming] at (u) {$u$};
+    \draw[edge] (a)--(p);\draw[edge] (b)--(p);
+    \draw[first] (c)--(p);\draw[first] (c) to[bend right=17] (q);
+    \draw[edge] (p)--(q);\draw[last] (q)--(u);\draw[edge] (q)--(v);
+  \else\ifnum#1=3
+    \node[dv,active] at (a) {$a$};\node[dv,active] at (b) {$b$};
+    \node[dv,incoming] at (u) {$u$};\node[dv,incoming] at (v) {$v$};
+    \draw[first] (a)--(p);\draw[first] (b)--(p);
+    \draw[edge] (c)--(p);\draw[edge] (c) to[bend right=17] (q);
+    \draw[edge] (p)--(q);\draw[last] (q)--(u);\draw[last] (q)--(v);
   \else
-    \draw[walk] (s)--(a); \draw[walk] (b)--(t);
-    \draw[used] (a)--(b); \draw[used] (b)--(c); \draw[used] (c)--(a);
-  \fi
+    \draw[edge] (a)--(p);\draw[edge] (b)--(p);\draw[edge] (c)--(p);
+    \draw[edge] (c) to[bend right=17] (q);
+    \draw[edge] (p)--(q);\draw[edge] (q)--(u);\draw[edge] (q)--(v);
+  \fi\fi\fi\fi
 \end{tikzpicture}}
+% Example table: show the three nonempty inbound classes. Missing all-zero row/col noted on slide.
+\newcommand{\ans}[3]{%
+  \ifnum#2=1\relax\path[fill=Water] (#1-.48,#3-.33) rectangle (#1+.48,#3+.33);
+    \node[text=Teal,font=\bfseries] at (#1,#3) {1};%
+  \else \node[text=Muted] at (#1,#3) {0};\fi}
+\newcommand{\answergrid}[1]{%
+ \begin{tikzpicture}[x=10.5mm,y=7.1mm]
+ \path[use as bounding box] (-.83,-3.98) rectangle (3.59,1.14);
+ \foreach \x/\t in {1/p,2/q,3/{u,v}} \node[text=Navy,font=\smt] at (\x,.68) {$\{\t\}$};
+ \draw[Line,line width=.6pt] (.5,.24)--(3.5,.24);
+ \draw[Line,line width=.6pt] (.5,-3.81)--(3.5,-3.81);
+ \foreach \y/\t in {-.42/{a,b},-1.39/c,-2.36/p,-3.33/q}
+     \node[anchor=east,text=Navy,font=\smt] at (.45,\y) {$\{\t\}$};
+ \ifnum#1=3\relax\def\rbit{1}\def\borderink{Teal}\else\def\rbit{0}\def\borderink{Amber}\fi
+ \ans{1}{1}{-.42}\ans{2}{1}{-.42}\ans{3}{\rbit}{-.42}
+ \ans{1}{1}{-1.39}\ans{2}{1}{-1.39}\ans{3}{1}{-1.39}
+ \ans{1}{0}{-2.36}\ans{2}{1}{-2.36}\ans{3}{1}{-2.36}
+ \ans{1}{0}{-3.33}\ans{2}{0}{-3.33}\ans{3}{1}{-3.33}
+ \draw[draw=\borderink,line width=1.03pt] (2.50,-.79) rectangle (3.50,-.05);
+ \end{tikzpicture}}
+% Horizontally paired bars using the same zero, by graph. Different charts have explicit units.
+\newcommand{\barpair}[6]{%
+ \pgfmathsetmacro{\xp}{7.05*(#3)/(#6)}
+ \pgfmathsetmacro{\yp}{7.05*(#4)/(#6)}
+ \node[font=\smt,anchor=east,text=Navy] at (-.12,#1) {#2};
+ \fill[Edge] (0,#1+.03) rectangle (\xp,#1+.32);
+ \fill[Teal] (0,#1-.32) rectangle (\yp,#1-.03);
+ \node[anchor=west,text=Muted,font=\smt] at (\xp+.05,#1+.177) {#3};
+ \node[anchor=west,text=Teal,font=\bfseries\smt] at (\yp+.05,#1-.177) {#4};
+ \if\relax\detokenize{#5}\relax\else
+   \node[anchor=east,text=Teal,font=\bfseries] at (9.76,#1) {#5};\fi}
+\newcommand{\barlegend}[2]{\tikz[baseline=-0.4ex]\fill[Edge](0,0)rectangle(.26,.14);\,#1\qquad
+ \tikz[baseline=-0.4ex]\fill[Teal](0,0)rectangle(.26,.14);\,#2}

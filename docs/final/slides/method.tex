@@ -1,75 +1,108 @@
-\section{端点分组}
+\section{Method}
 
-\begin{frame}{起点看出邻居，终点看入邻居}
+\begin{frame}{起点按出邻居分组，终点按入邻居分组}
+同一个顶点可同时有源类和目标类。两套编号独立。
+\par\vspace{5mm}
 \begin{columns}[c,onlytextwidth]
-\column{.49\textwidth}\centering
-\resizebox{\linewidth}{!}{\CycleGraph{1}}
-\par\vspace{3mm}
-\smalltext
-$c$ 作起点时和 $s$ 共用一行。\\
-$c$ 作终点时和 $t$ 共用一列。
-\column{.475\textwidth}
-\lead{源签名 $\sigma$}
-出邻居集合完全相同的点归为一类。
-\par\vspace{1.8mm}
-{\centering$\color{Teal}N^+(s)=N^+(c)=\{a\}$\par}\vspace{4.2mm}
-\lead{目标签名 $\tau$}
-入邻居集合完全相同的点归为一类。
-\par\vspace{1.8mm}
-{\centering$\color{FBlue}N^-(t)=N^-(c)=\{b\}$\par}
+\column{.61\textwidth}
+\centering\resizebox{\linewidth}{!}{\seven{3}}
+\column{.35\textwidth}
+{\color{Teal}\bfseries 源类 $\{a,b\}$}\par
+两点都先到 $p$。
+\par\vspace{4mm}
+{\color{FBlue}\bfseries 目标类 $\{u,v\}$}\par
+两点都由 $q$ 进入。
 \end{columns}
-\demo{为什么可以共用？}
-至少走一步时，换起点只影响首边，换终点只影响末边。同类替换保留这些边，反向也成立，长度不变。
+\linefocus{至少走一跳时，可以在同一源类换首边，在同一目标类换末边。}
+\footdata{例如作为起点的 $a,c$ 不能合并，虽然后者与前者都没有入边。首边只有一条时，顺次替换两端仍保留该有向边。}
 \end{frame}
 
-\begin{frame}{同一格里的两次查询，答案为什么不同？}
-\begin{columns}[c,onlytextwidth]
-\column{.47\textwidth}\centering
-\resizebox{\linewidth}{!}{\CycleGraph{2}}
-\par\vspace{2.5mm}
-$\sigma(s)=\sigma(c)$，$\tau(t)=\tau(c)$
-\column{.49\textwidth}
-\lead{设上限为两跳}
-{\smalltext\renewcommand{\arraystretch}{1.16}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
-\toprule
-查询 & 最短距离 & 答案\\\midrule
-$c\to c$ & $0$ & \T{可达}\\
-$s\to t$ & $3$ & 不可达\\\bottomrule
-\end{tabular*}}
-\par\vspace{2mm}
-若共享零步答案，就会误判 $s\to t$。
-\end{columns}
-\par\vspace{3mm}
-先比较原顶点。表 $D_k$ 只记录能否走 $1$ 到 $k$ 步。
+\begin{frame}{每多允许一跳，就合入后继的可达位}
+\begin{columns}[T,onlytextwidth]
+\column{.52\textwidth}
+\lead{从源类 $\{a,b\}$ 出发}
+\begin{tikzpicture}[x=10mm,y=9mm]
+ \path[use as bounding box] (-.01,-.31) rectangle (6.46,2.66);
+ \foreach \lab/\j/\t in {p/2.30/{p},q/3.66/{q},u/5.14/{u,v}} {
+   \node[text=Muted,font=\smt] at (\j,2.26) {$\{\t\}$};
+ }
+ \foreach \r/\yy in {1/1.53,2/.73,3/-.07}{
+   \node[anchor=west,text=Navy,font=\smt] at (0,\yy) {最多 \r{} 跳};
+   \foreach \j/\xx in {1/2.30,2/3.66,3/5.14} {
+     \ifnum\j>\r
+       \node[draw=Line,fill=white,text=Muted,minimum width=9.5mm,minimum height=6.8mm] at (\xx,\yy) {$0$};
+     \else
+       \ifnum\j=\r
+         \node[fill=Teal,text=white,minimum width=9.5mm,minimum height=6.8mm,font=\bfseries] at (\xx,\yy) {1};
+       \else
+         \node[fill=Water,text=Teal,minimum width=9.5mm,minimum height=6.8mm,font=\bfseries] at (\xx,\yy) {1};
+       \fi
+     \fi
+   }
+ }
+\end{tikzpicture}
+\par\vspace{1.4mm}
+{\smt\color{Teal}深色格：这一轮新增的可达目标。}
+\column{.43\textwidth}
+\lead{以 $a$ 或 $b$ 代表这行}
+\begin{tikzpicture}[x=8mm,y=8mm]
+ \node[dv,active] (s) at (0,0) {$a$};
+ \node[dv,active] (p) at (1.35,0) {$p$};
+ \node[dv,active] (q) at (2.7,0) {$q$};
+ \node[dv,incoming] (u) at (4.05,0) {$u$};
+ \draw[first] (s)--(p);\draw[first] (p)--(q);\draw[last] (q)--(u);
+\end{tikzpicture}
+\par\vspace{2mm}\smt
+先保留已为 $1$ 的位，再把出邻居上一轮能到的目标合入这一行。
+\par\vspace{1.6mm}
 \[
- Q_k(s,t)=[s=t]\ \lor\ D_k[\sigma(s),\tau(t)]
+ D_{r+1}[i]=D_r[i]\lor
+ \bigvee_{v\in N^+(u_i)}D_r[\sigma(v)] .
 \]
-\centering\smalltext
-$c\to a\to b\to c$ 恰好三步，所以共享格在 $k=2$ 时为 \bzero，$k=3$ 时为 \bone。
+\end{columns}
+\footdata{$D_1$ 由一跳边得到。$u_i$ 是源类 $i$ 的代表点，$\sigma(v)$ 是 $v$ 的源类。按首边拆路线即可证明递推恰好覆盖所有合法路径。}
 \end{frame}
 
-\begin{frame}{多允许一步，就合并邻居的可达集合}
-记 $A[i]$ 为源类 $i$ 一步可达的目标类位向量，$u_i$ 为该类的一个代表点。
-\[
- D_1[i]=A[i],\qquad
- D_{r+1}[i]=D_r[i]\,\lor\!
-  \bigvee_{v\in N^+(u_i)}D_r[\sigma(v)].
-\]
-\begin{columns}[c,onlytextwidth]
-\column{.437\textwidth}\centering
-\resizebox{\linewidth}{!}{\CycleGraph{0}}
-\column{.525\textwidth}
-\lead{从 $\{s,c\}$ 出发}
-{\smalltext\setlength{\tabcolsep}{3.2pt}\renewcommand{\arraystretch}{1.23}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cccc@{}}
-\toprule
-至多走 & $\{a\}$ & $\{b\}$ & $\{c,t\}$\\\midrule
-一步 & \bone & \bzero & \bzero\\
-两步 & \bone & \bone & \bzero\\
-三步 & \bone & \bone & \bone\\\bottomrule
-\end{tabular*}}
+\begin{frame}{同一对端点，查的是同一个共享格}
+$a\to u$：将 $a$ 映射到源类 $\{a,b\}$，将 $u$ 映射到目标类 $\{u,v\}$。
+\par\vspace{3.2mm}
+\begin{columns}[T,onlytextwidth]
+\column{.44\textwidth}
+\centering{\color{Amber}\bfseries $k=2$：取到 $0$}\par\vspace{.8mm}
+\answergrid{2}
+\column{.44\textwidth}
+\centering{\color{Teal}\bfseries $k=3$：取到 $1$}\par\vspace{.8mm}
+\answergrid{3}
 \end{columns}
-\par\vspace{3mm}\smalltext
-\textbf{归纳：}新增路线去掉首边，至多剩 $r$ 步。给邻居的路线补上首边，至多走 $r+1$ 步。
+\linefocus{先判原始点号是否相同。$a\to a$ 零跳为真，$a\to b$ 仍为假。}
+\footdata{表只存正长度 $1$ 至 $k$ 的答案，图中省略全零行 $\{u,v\}$ 和全零列 $\{a,b,c\}$。}
+\end{frame}
+
+\begin{frame}{固定 $k$ 后，同样的答案行也可以共用}
+\begin{columns}[c,onlytextwidth]
+\column{.53\textwidth}
+\centering
+\begin{tikzpicture}[x=10mm,y=9mm]
+ \path[use as bounding box] (-.14,-.38) rectangle (7.0,4.51);
+ \node[anchor=west,font=\smt,text=Navy] at (0,4.22) {$k=3$ 的三列可达答案};
+ \foreach \xx/\lab in {2.44/p,3.49/q,4.54/{u,v}}
+    \node[font=\smt,text=Muted] at (\xx,3.54) {$\{\lab\}$};
+ \foreach \row/\y in {{a,b}/2.72,c/1.91}{
+   \node[font=\smt,anchor=west,text=Navy] at (0,\y) {$\{\row\}$};
+   \foreach \xx in {2.44,3.49,4.54}
+      \node[fill=Water,text=Teal,font=\bfseries,minimum width=8.3mm,minimum height=6mm] at (\xx,\y) {1};
+ }
+ \draw[Teal,line width=1pt] (5.20,3.08)--(5.48,3.08)--(5.48,1.55)--(5.20,1.55);
+ \draw[first] (5.48,2.32)--(6.11,2.32);
+ \node[fill=Teal,text=white,minimum width=7.5mm,minimum height=7mm,font=\bfseries] at (6.57,2.32) {$R$};
+ \node[font=\smt,text=Muted,anchor=west,text width=6.9cm] at (0,.62) {$a,b$ 与 $c$ 的出边不同，三跳时答案完全相同。它们共用结果行 $R$。};
+\end{tikzpicture}
+\column{.41\textwidth}
+\lead{构建时}
+按目标列分段计算。只有全行每一位都相同，才共用这一行。
+\par\vspace{4.2mm}
+\lead{查询时}
+用源类定位结果行，用目标类定位列。不再枚举首尾邻居组合。
+\end{columns}
+\footdata{条带限制传播工作区，最终索引仍可能很大。位表、稀疏列号和字典等布局只改变存取方式，不改变答案。}
 \end{frame}

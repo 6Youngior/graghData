@@ -1,0 +1,20 @@
+\section{Conclusion}
+
+\begin{frame}{固定跳数下，把重复判断放到构建时}
+\begin{columns}[c,onlytextwidth]
+\column{.52\textwidth}
+\centering
+\resizebox{\linewidth}{!}{\seven{1}}
+\par\vspace{2.4mm}
+从 $a$ 到 $u$，三跳答案已经在表里。
+\column{.43\textwidth}
+\lead{方法}
+首尾分开分组，预计算正长度答案。查询只定位对应结果。
+\par\vspace{3.5mm}
+\lead{结果}
+{\large\T{\SpeedLow{}–\SpeedHigh{} 倍}}\quad 相对剪枝基线\par
+{\smt 三图，$k=4$，打乱归档查询热批。}
+\end{columns}
+\par\vspace{4.8mm}
+\keypoint{适用条件}\quad 图与 $k$ 相对稳定。更新频繁、查询很少或索引超预算时，不一定值得预计算。
+\end{frame}
