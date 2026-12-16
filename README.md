@@ -14,7 +14,9 @@
   <a href="code/fixed_k/README.md">实验复现</a>
 </p>
 
-[![K-Reach 与 Ours 在三张图上的查询耗时和部署索引大小](docs/final/assets/kreach-vs-ours.svg)](docs/final/results/summary.json)
+<p align="center">
+  <a href="docs/final/results/summary.json"><img src="docs/final/assets/kreach-vs-ours.svg" alt="K-Reach 与 Ours 在三张图上的查询耗时和部署索引大小"></a>
+</p>
 
 ## Problem
 

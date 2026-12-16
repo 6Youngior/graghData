@@ -354,7 +354,7 @@ z
     <text style="font-size: 9.3px; font-family: 'Liberation Sans', 'DejaVu Sans'; text-anchor: start; fill: #20252b" x="369.03976" y="172.020564" transform="rotate(-0 369.03976 172.020564)">9.67</text>
    </g>
   </g>
-  <g id="legend_1">
+  <g id="legend_1" transform="translate(-29.5 0)">
    <g id="patch_20">
     <path d="M 222.640853 20.83659 
 L 238.032853 20.83659 
