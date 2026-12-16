@@ -1,11 +1,11 @@
 % !TeX program = xelatex
-% 图数据管理与挖掘 / 第十三组。正文与排版实现见本文件，统计量由 build.py 生成。
-\documentclass[a4paper,UTF8,zihao=-4,fontset=none]{ctexart}
-\usepackage[top=26mm,bottom=25mm,left=26mm,right=26mm,headheight=16pt,headsep=8mm,footskip=13mm]{geometry}
+% 课程报告体例改编自 https://github.com/huanhongxin/fudan-course-report-template 。
+\documentclass[UTF8,12pt,a4paper,fontset=none]{ctexart}
+\usepackage[a4paper,margin=2.7cm,headheight=14pt]{geometry}
 \usepackage{amsmath,amssymb,booktabs,tabularx,array,multirow,fancyhdr,graphicx,tikz,caption}
 \usetikzlibrary{arrows.meta,positioning,matrix,calc}
 \usepackage[unicode,hidelinks]{hyperref}
-\usepackage{bookmark}
+\usepackage{bookmark,longtable}
 \IfFontExistsTF{Liberation Serif}{\setmainfont{Liberation Serif}}{\setmainfont{Latin Modern Roman}}
 \IfFontExistsTF{Liberation Sans}{\setsansfont{Liberation Sans}}{\setsansfont{Latin Modern Sans}}
 \IfFontExistsTF{Noto Serif CJK SC}{
@@ -31,30 +31,28 @@
 \definecolor{line}{HTML}{9FB1BD}
 \definecolor{sepia}{HTML}{8E490B}
 \setlength{\parindent}{2em}
-\setlength{\parskip}{2.5pt plus .3pt}
+\setlength{\parskip}{0.2em}
 \setlength{\emergencystretch}{1.5em}
 \renewcommand{\arraystretch}{1.25}
-\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\headrulewidth}{.4pt}
 \setlength{\tabcolsep}{5pt}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \newcolumntype{R}{>{\raggedleft\arraybackslash}X}
 \ctexset{
-  section={format=\raggedright\sffamily\bfseries\color{fdu}\zihao{3},
-   beforeskip=2pt,afterskip=11pt,aftername=\hspace{.7em}},
-  subsection={format=\raggedright\sffamily\bfseries\color{ink}\zihao{4},
-   beforeskip=11pt,afterskip=5pt,aftername=\hspace{.55em}}
+  section={format=\Large\bfseries,number=\chinese{section}},
+  subsection={format=\large\bfseries,number=\thesection.\arabic{subsection}}
 }
 \renewcommand{\sectionmark}[1]{\markright{#1}}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\color{muted}复旦大学\enspace\textbar\enspace\course}
-\fancyhead[R]{\small\color{muted}\nouppercase{\rightmark}}
-\fancyfoot[C]{\small\thepage}
-\captionsetup{hypcap=false,font=small,labelfont={bf,color=fdu},labelsep=quad,skip=5pt}
+\fancyhead[L]{\small\shorttitle}
+\fancyhead[R]{\small\nouppercase{\rightmark}}
+\fancyfoot[C]{\thepage}
+\captionsetup{hypcap=false,font=small,labelfont=bf,labelsep=quad,skip=5pt}
 \captionsetup[table]{position=top}
 \captionsetup[figure]{position=bottom}
 \newcommand{\lead}[1]{\textbf{#1}\hspace{.45em}}
-\newcommand{\emphnum}[1]{\textcolor{fdu}{\bfseries #1}}
+\newcommand{\emphnum}[1]{\textbf{#1}}
 \newcommand{\smallnote}[1]{\par\smallskip\noindent{\zihao{5}\color{muted}#1\par}}
 \newcommand{\barsep}{\par\noindent\textcolor{line}{\rule{\linewidth}{.45pt}}\par}
 \newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
@@ -67,44 +65,43 @@
 \newcommand{\Bsbi}{\textsc{bsbi}}
 \newcommand{\resetmathspacing}{\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}%
  \setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}}
-\newcommand{\pg}{\clearpage\resetmathspacing}
+\newcommand{\pg}{\par\resetmathspacing}
 \raggedbottom
 \input{measurements.tex}
 \begin{document}
-\color{ink}
+\color{black}
 \pdfbookmark[0]{封面}{title}
 \begin{titlepage}
-  \centering\color{black}
-  \vspace*{12mm}
-  \IfFileExists{fudan-name.pdf}{\includegraphics[width=.50\linewidth]{fudan-name.pdf}}%
-     {{\zihao{0}\bfseries 复\quad 旦\quad 大\quad 学}}\par
-  \vspace{17mm}
+  \centering
+  \vspace*{0.8cm}
+  \IfFileExists{fudan-name.pdf}{\includegraphics[width=0.52\textwidth]{fudan-name.pdf}}%
+    {{\zihao{0}\bfseries 复旦大学}}\par
+  \vspace{1.5cm}
   {\zihao{1}\bfseries\course\par}
-  \vspace{1mm}
-  {\zihao{3}期末课程报告\par}
-  \vspace{11mm}
-  \rule{.86\linewidth}{1.1pt}\par
-  \vspace{9mm}
+  \vspace{0.45cm}
+  \rule{0.76\textwidth}{1.2pt}\par
+  \vspace{0.9cm}
   {\zihao{2}\bfseries\doctitle\par}
-  \vspace{1.8mm}
+  \vspace{0.4cm}
   {\zihao{3}有向图上的精确 K-hop 可达性查询\par}
-  \vspace{6mm}
-  {\large\itshape Bidirectional Signature Bit Index for Exact\\[1mm]
-    Fixed-Budget Reachability in Directed Graphs\par}
   \vfill
-  {\zihao{3}\bfseries\groupname\par}
-  \vspace{2mm}
+  \renewcommand{\arraystretch}{1.8}
+  \begin{tabular}{ll}
+    \textbf{报告类型：} & \underline{\makebox[9em][c]{期末课程报告}} \\
+    \textbf{小组编号：} & \underline{\makebox[9em][c]{\groupname}}
+  \end{tabular}
+  \vfill
   {\zihao{4}二〇二六年十二月\par}
-  \vspace{11mm}
-
+  \vspace{1cm}
 \end{titlepage}
+
 
 \resetmathspacing
 \section{问题与动机}
 \noindent\begin{minipage}{\linewidth}
 \small
 \lead{摘要}在静态有向图上反复回答“从 $s$ 到 $t$ 至多走 $k$ 条边能否到达”时，
-期中的边界剪枝只在候选之间存在包含关系时有效。我们改为保存固定 $k$ 的正长度可达关系：按出邻居给起点分组，按入邻居给终点分组，在两类端点之间计算并共享布尔答案。查询时只需按两端编号查表，不再枚举边界点对。在三张 SNAP 图上，$k=4$ 时，相对采用相同编译环境的期中剪枝方案，打乱后的三万条查询加速 $1.73$ 至 $9.97$ 倍，索引缩小 31.6\% 至 72.2\%。
+Dominance 的支配剪枝只在候选之间存在包含关系时有效。本文直接保存固定 $k$ 的正长度可达关系：按出邻居给起点分组，按入邻居给终点分组，在两类端点之间计算并共享布尔答案。查询时只需按两端编号查表，不再枚举边界点对。在三张 SNAP 图上，$k=4$ 时，相对采用相同编译环境的Dominance，打乱后的三万条查询加速 $1.73$ 至 $9.97$ 倍，索引缩小 31.6\% 至 72.2\%。
 最坏情况下仍需二次空间，适合在固定预算下反复查询静态图。
 
 \smallskip
@@ -123,21 +120,14 @@
 $O(n+m)$ 时间。反过来，Email-EuAll 有 265\,214 个点，全点对每对只记一位也需约
 8.19\,GiB（$n^2/8$ 字节，未计行对齐）。
 
-\subsection{从期中结果提出新问题}
-期中在 K-Reach\,\cite{kreach} 的核心索引上加入支配剪枝，删除在剩余跳数内
-不增加可达范围的候选。保持每行稀疏表或位图混合编码（Hybrid）不变，效果有明显的图间差异。
-\begin{center}
-\captionof{table}{期中归档结果：$k=4$，同一 Hybrid 编码下增加剪枝}
-\label{tab:mid}
-\small\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
-\toprule 图 & 核心查找次数降幅 & 原始（$\mu$s）& 剪枝后（$\mu$s）& 配对加速比\\\midrule
-Wiki-Vote & 24.1\% & 0.2457 & 0.1913 & $1.28\times$\\
-Gnutella31 & 0.1\% & 0.3567 & 0.3613 & $0.99\times$\\
-Email-EuAll & 3.1\% & 0.2507 & 0.2472 & $1.01\times$\\
-\bottomrule\end{tabular*}
-\smallnote{来源：\href{https://github.com/6Youngior/graghData/tree/f2a1e7b2eda3150d60269b898784b30de37af834/docs}{期中《实验报告》（f2a1e7b）}。Numba 每批取九次中位数，再取六批均值；加速比取批内比值的几何平均，不与后文 C++ 时间相除。}
-\end{center}
-当候选几乎不可再剪时，不同起点仍可能给出相同的一整行答案。\textbf{把相同答案只存一次，能否同时减少查询时间与常驻索引大小？}
+\subsection{索引的设计目标}
+K-Reach\,\cite{kreach}通过顶点覆盖减少需预存的点对，但查询时仍可能比对多组边界候选。
+Dominance 可以剪去被其他候选覆盖的可达范围；若各候选的范围互不包含，则仍需在线枚举。
+本文直接索引固定跳数的可达答案，检验共享等价答案能否降低查询时间与常驻索引大小。
+
+\lead{表示}分别根据出邻居和入邻居给起点、终点分组，原图结构不变。
+\lead{构建}用按位或逐跳扩展可达集合，合并完全相同的结果行。
+\lead{评估}对三张真实有向图验证准确性，考察查询耗时、常驻空间和构建开销。
 
 \pg
 \section{从核心点对到答案矩阵}
@@ -157,7 +147,7 @@ $\ell=k-\one\{s\notin S\}-\one\{t\notin S\}$，则原文的四种情形可写成
 核心点对可用两位编码。两端均在覆盖外时，直接枚举至多访问 $|X_s|\,|Y_t|$ 个组合；
 提前命中或有序表求交都可能减少实际工作量。
 
-我们的期中剪枝在 $X_s$ 上比较 $R_\ell(x)=\{y\in S:d(x,y)\le \ell\}$：
+Dominance 在 $X_s$ 上比较 $R_\ell(x)=\{y\in S:d(x,y)\le \ell\}$：
 若 $R_\ell(x')\subseteq R_\ell(x)$，可删去 $x'$。在 $Y_t$ 上对前驱做对称处理。
 \textbf{同一候选在不同预算下未必仍可替代，且不相包含的集合不能剪。}
 这解释了为什么要检查不同端点能否在构建时直接共享答案。
@@ -366,7 +356,7 @@ $O(n+rB+p+b\ceil{r/1024})$。哈希冲突会增加比较时间，不影响结果
 \pg
 \section{实验设计与正确性检验}
 \subsection{共同输入与工作负载}
-使用 SNAP 的三张有向图\,\cite{snap}，保留边方向，对自环和重复边按期中协议处理。
+使用 SNAP 的三张有向图\,\cite{snap}，保留边方向，移除自环和重复边。
 Wiki-Vote 是用户投票网络，Gnutella31 是对等网络的一日快照，Email-EuAll 是邮件网络。
 表~\ref{tab:data} 中边数为实际输入；邮件网络原始 420\,045 条边中去掉 1\,089 条自环。
 \begin{center}
@@ -380,16 +370,16 @@ Wiki-Vote 是用户投票网络，Gnutella31 是对等网络的一日快照，Em
 \end{center}
 空邻居类计入。Dict 额外合并相同结果列；Sparse16 的列数不变。每张图分别构建 $k=2,4,6$ 的索引，同组方法使用相同查询。
 
-\lead{归档批次}沿用期中均匀、正负均衡两类分布及种子 17、29、43，每批 5\,000 条。
+\lead{固定批次}采用均匀、正负均衡两类分布及种子 17、29、43，每批 5\,000 条。
 六批分别重放为热批，合并打乱为混合流，两者使用相同记录。
 
-\lead{新抽均匀流}从有出边的起点和有入边的终点均匀抽取非同点对。两类新流均排除本图所有归档点对，且同一 $k$ 下二者互斥。
+\lead{新抽均匀流}从有出边的起点和有入边的终点均匀抽取非同点对。两类新流均排除本图所有固定批次点对，且同一 $k$ 下二者互斥。
 
 \lead{跳数边界流}采样最短距离恰为 $k$ 和 $k+1$ 的点对，各占一半，
 每个源点每类至多取八个。后者虽可达，却必须回答假，能直接检验跳数限制。
 
 \subsection{如何判定正确}
-归档沿用 BFS 标签，新流另用分层 BFS 标注，并用 Python 队列搜索抽核。三图九组有 270\,000 条归档记录（按图、$k$、点对去重后 269\,334 条）、90\,000 条均匀新请求、82\,018 条边界请求及 1\,152 条同点检查。Wiki-Vote 的 $k=6$ 只采得 2\,018 条平衡边界请求。
+固定批次使用 BFS 标签，新流另用分层 BFS 标注，并用 Python 队列搜索抽核。三图九组有 270\,000 条固定批次记录（按图、$k$、点对去重后 269\,334 条）、90\,000 条均匀新请求、82\,018 条边界请求及 1\,152 条同点检查。Wiki-Vote 的 $k=6$ 只采得 2\,018 条平衡边界请求。
 
 穷举 $2^{12}=4\,096$ 种四点无自环有向图，对 $k=1,\dots,4$ 及全部有序点对检查 262\,144 个组合；再用 513 和 1\,051 点的含环图检验跨带、块尾和自环。
 自检及 88 个成功构建的图、预算、变体组合均无错误，另 2 个组合因超限拒建。
@@ -404,21 +394,29 @@ Xeon Platinum 8573C 单核绑定，GCC 14.2，C++17，\texttt{-O3 -march=native}
 \subsection{比较原则}
 每张图、每个 $k$ 均按\textbf{可构建且索引字节最少}原则选择 BSBI 布局，平局按变体名排序，不使用查询或时延。K-Reach 在同一 C++ 程序中重写，沿用种子 17 的极大匹配覆盖，逐行 BFS 构建。
 
-对照中，Hybrid 按行选择稀疏表或稠密编码，Dominance 增加期中支配剪枝，Hybrid16 优先采用 16 位稀疏列号，K-Dense 用每对两位的稠密核心表。
+对照中，Hybrid 按行选择稀疏表或稠密编码，Dominance 增加支配剪枝，Hybrid16 优先采用 16 位稀疏列号，K-Dense 用每对两位的稠密核心表。
 
-\begin{center}
-\captionof{table}{$k=4$ 的批内均摊时间（ns/条）与常驻数组大小（MiB），均越小越好}
-\label{tab:main}
+\begingroup
 \small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.04}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\setlength{\LTpre}{5pt}\setlength{\LTpost}{1pt}
+\begin{longtable}{@{}llrrrrrr@{}}
+\caption{$k=4$ 的批内均摊时间（ns/条）与常驻数组大小（MiB），均越小越好}\label{tab:main}\\
 \toprule
 图 & 方法 & 热批 & 混合 & 新均匀 & 边界 & 分块 P95 & 索引\\\midrule
+\endfirsthead
+\multicolumn{8}{@{}l}{\textit{表 \thetable（续）}}\\
+\toprule
+图 & 方法 & 热批 & 混合 & 新均匀 & 边界 & 分块 P95 & 索引\\\midrule
+\endhead
+\bottomrule
+\endfoot
 \mainrows
-\bottomrule\end{tabular*}
-\smallnote{索引按逻辑数组计，K-Reach 沿用期中口径含覆盖点编号与映射，不计原图和分配器余量。}
-\end{center}
+\end{longtable}
+\endgroup
+\smallnote{索引按逻辑数组计，K-Reach 包含覆盖点编号与映射，不计原图和分配器余量。}
+
 \subsection{换一批查询，优势还在吗}
-按表中图序，相对 Dominance，BSBI 在混合流上加速 $9.97$、$1.73$、$5.40$ 倍；换成不与归档重合的边界流，仍加速 $8.57$、$1.68$、$8.04$ 倍。
+按表中图序，相对 Dominance，BSBI 在混合流上加速 $9.97$、$1.73$、$5.40$ 倍；换成不与固定批次重合的边界流，仍加速 $8.57$、$1.68$、$8.04$ 倍。
 
 但最小布局不是全局最优。在 Gnutella31 上，K-Dense 比 Sparse16 快，Hybrid16 的索引又小 3.33\,MiB。若选择 BSBI 的 Dense 则为 8.43\,ns、81.32\,MiB，时间和空间都低于 K-Dense。只与 Dominance 比较，会掩盖这种取舍。
 
@@ -441,7 +439,7 @@ Xeon Platinum 8573C 单核绑定，GCC 14.2，C++17，\texttt{-O3 -march=native}
 图 & Dense & Inline & Dict & Sparse16\\\midrule
 \formatrows
 \bottomrule\end{tabular*}
-\smallnote{蓝色粗体为按字节选择的布局。}
+\smallnote{粗体为按字节选择的布局。}
 \end{center}
 在 Gnutella31 上，Inline 比 Sparse16 多用 1.14\,MiB，查询却从 107.11 降至 29.61\,ns。
 Email-EuAll 的 Sparse16 超过 256\,MiB 限额，Dict 只需 9.67\,MiB。

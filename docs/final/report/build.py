@@ -113,7 +113,7 @@ def make_tables(data):
             row = variants[v]
             left = rf'\multirow{{{len(labels)}}}{{*}}{{{name}}}' if j == 0 else ''
             tables['mainrows'].append(line(left, label, *(fmt_ns(row['query'][q]) for q in METRICS),
-                                           fmt_mib(row['build']['index_bytes'])))
+                                           fmt_mib(row['build']['index_bytes'])) + ('*' if j < len(labels) - 1 else ''))
 
         cells = []
         for v in LAYOUTS:
