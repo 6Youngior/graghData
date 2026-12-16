@@ -16,8 +16,6 @@
 
 [![K-Reach 与 Ours 在三张图上的查询耗时和部署索引大小](docs/final/assets/kreach-vs-ours.svg)](docs/final/results/summary.json)
 
-<sub>K-Reach 为同机复现（Hybrid 编码，不含期中支配剪枝）；Ours 为各图部署空间最小的 BSBI 布局。</sub>
-
 BSBI 为静态有向图上的重复查询预先计算可共享的答案。建索引时固定跳数上限 `k`。查询时只需给出两个顶点：**从起点沿箭头走，最多经过 `k` 条边，能到终点吗？**
 
 [![图中 a 到 u 至少需要三跳，c 到 u 只需两跳。看右表最后一列，两个答案分别为 0 和 1。](docs/final/assets/bsbi-query.svg)](docs/final/visualization/index.html)
@@ -53,6 +51,8 @@ g++ -O3 -march=native -std=c++17 code/fixed_k/fixed_k.cpp -o /tmp/bsbi
 [复现三张图的实验](code/fixed_k/README.md) · [查看实验脚本](code/fixed_k/run_experiments.py)
 
 ## 实验结果
+
+首图比较同机运行的无剪枝 K-Reach（Hybrid）与 BSBI；下表另与期中剪枝方案比较。
 
 在三张 SNAP 有向图上分别测试 `k = 2、4、6`，共核对 **443,170 次查询**，BSBI 的答案均与广度优先搜索（BFS）一致。
 
